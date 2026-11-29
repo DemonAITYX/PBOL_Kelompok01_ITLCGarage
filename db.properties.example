@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/itlc_garage
+db.user=root
+db.password=
