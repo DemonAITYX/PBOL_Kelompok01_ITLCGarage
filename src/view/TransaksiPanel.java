@@ -1,8 +1,14 @@
 package view;
 
 import exception.BusinessException;
+import model.AbstractEntity;
+import model.DetailServis;
 import model.Mekanik;
+import model.OrderServis;
 import model.Sparepart;
+import service.MekanikService;
+import service.OrderServisService;
+import service.SparepartService;
 import util.FormatUtil;
 
 import javax.swing.BorderFactory;
@@ -27,17 +33,26 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Kerangka layar Transaksi Order Servis. Masih memakai DATA DUMMY; belum tersambung
- * ke OrderServisService. Hanya menangani UI dan event (tanpa SQL).
+ * Layar Transaksi Order Servis. Hanya menangani UI dan event; seluruh aturan bisnis
+ * (validasi, kalkulasi, potong stok) ada di OrderServisService.
  * Dipasang sebagai kartu di MainFrame (CardLayout).
+ *
+ * Catatan: Pelanggan dan Kendaraan masih memakai pilihan dummy sampai modulnya
+ * (Albariqi) tersedia. Mekanik dan Sparepart sudah diambil dari database.
  */
 public class TransaksiPanel extends JPanel {
 
-    /** Pilihan sederhana (id + label) untuk combo pelanggan dan kendaraan dummy. */
+    private static final long serialVersionUID = 1L;
+
+    /** Pilihan sederhana (id + label) untuk combo pelanggan dan kendaraan sementara. */
     private static class Pilihan {
         final int id;
         final String label;
@@ -55,6 +70,10 @@ public class TransaksiPanel extends JPanel {
 
     private static final String[] KOLOM = {"Sparepart", "Jumlah", "Harga", "Subtotal"};
 
+    private final OrderServisService orderService;
+    private final SparepartService sparepartService;
+    private final MekanikService mekanikService;
+
     private final JComboBox<Pilihan> cbPelanggan = new JComboBox<>();
     private final JComboBox<Pilihan> cbKendaraan = new JComboBox<>();
     private final JComboBox<Mekanik> cbMekanik = new JComboBox<>();
@@ -63,6 +82,8 @@ public class TransaksiPanel extends JPanel {
     private final JComboBox<Sparepart> cbSparepart = new JComboBox<>();
     private final JSpinner spJumlah = new JSpinner(new SpinnerNumberModel(1, 1, 999, 1));
     private final DefaultTableModel tabelModel = new DefaultTableModel(KOLOM, 0) {
+        private static final long serialVersionUID = 1L;
+
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -71,39 +92,70 @@ public class TransaksiPanel extends JPanel {
     private final JTable tabel = new JTable(tabelModel);
     private final JLabel lblTotal = new JLabel("Total: Rp 0");
 
+    /** Isi keranjang; urutannya selalu sama dengan baris tabel. */
+    private final List<DetailServis> keranjang = new ArrayList<>();
+
     public TransaksiPanel() {
+        this(new OrderServisService(), new SparepartService(), new MekanikService());
+    }
+
+    // Overloading: dependensi bisa diganti (mis. untuk pengujian)
+    public TransaksiPanel(OrderServisService orderService, SparepartService sparepartService,
+                          MekanikService mekanikService) {
+        this.orderService = orderService;
+        this.sparepartService = sparepartService;
+        this.mekanikService = mekanikService;
+
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        muatDataDummy();
+        pasangRenderer();
+        muatPilihanSementara();
+        muatDataMaster();
         add(buatForm(), BorderLayout.NORTH);
         add(buatTabel(), BorderLayout.CENTER);
         add(buatFooter(), BorderLayout.SOUTH);
         pasangPopupMenu();
     }
 
-    private void muatDataDummy() {
-        cbPelanggan.addItem(new Pilihan(1, "Budi Santoso"));
-        cbPelanggan.addItem(new Pilihan(2, "Siti Rahma"));
-        cbKendaraan.addItem(new Pilihan(1, "BK 1234 AB - Honda Beat"));
-        cbKendaraan.addItem(new Pilihan(2, "BK 5678 CD - Yamaha NMAX"));
-        cbMekanik.addItem(new Mekanik(1, "Andi", "081111111111", "Mesin"));
-        cbMekanik.addItem(new Mekanik(2, "Joko", "082222222222", "Kelistrikan"));
-        cbSparepart.addItem(new Sparepart(1, "SP-001", "Oli Mesin 1L", 55000, 20));
-        cbSparepart.addItem(new Sparepart(2, "SP-002", "Kampas Rem Depan", 85000, 10));
-        cbSparepart.addItem(new Sparepart(3, "SP-003", "Busi", 25000, 4));
-
-        // Combo Mekanik/Sparepart menampilkan getDisplayName() (polymorphism pada AbstractEntity)
+    /** Combo Mekanik/Sparepart menampilkan getDisplayName() (polymorphism pada AbstractEntity). */
+    private void pasangRenderer() {
         DefaultListCellRenderer renderer = new DefaultListCellRenderer() {
+            private static final long serialVersionUID = 1L;
+
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                                                           boolean selected, boolean focus) {
-                Object tampil = value instanceof model.AbstractEntity
-                        ? ((model.AbstractEntity) value).getDisplayName() : value;
+                Object tampil = value instanceof AbstractEntity
+                        ? ((AbstractEntity) value).getDisplayName() : value;
                 return super.getListCellRendererComponent(list, tampil, index, selected, focus);
             }
         };
         cbMekanik.setRenderer(renderer);
         cbSparepart.setRenderer(renderer);
+    }
+
+    /** Sementara, sampai modul Pelanggan dan Kendaraan tersedia. */
+    private void muatPilihanSementara() {
+        cbPelanggan.addItem(new Pilihan(1, "Budi Santoso"));
+        cbPelanggan.addItem(new Pilihan(2, "Siti Rahma"));
+        cbKendaraan.addItem(new Pilihan(1, "BK 1234 AB - Honda Beat"));
+        cbKendaraan.addItem(new Pilihan(2, "BK 5678 CD - Yamaha NMAX"));
+    }
+
+    /** Memuat mekanik dan sparepart dari database lewat service. */
+    private void muatDataMaster() {
+        cbMekanik.removeAllItems();
+        cbSparepart.removeAllItems();
+        try {
+            for (Mekanik m : mekanikService.getAll()) {
+                cbMekanik.addItem(m);
+            }
+            for (Sparepart sp : sparepartService.getAll()) {
+                cbSparepart.addItem(sp);
+            }
+        } catch (BusinessException e) {
+            tampilkanError(e);
+        }
     }
 
     private JPanel buatForm() {
@@ -121,9 +173,9 @@ public class TransaksiPanel extends JPanel {
         tambahBaris(form, c, 4, "Biaya Jasa (Rp)", tfBiayaJasa);
 
         tfBiayaJasa.addActionListener(e -> hitungTotal());
-        tfBiayaJasa.addFocusListener(new java.awt.event.FocusAdapter() {
+        tfBiayaJasa.addFocusListener(new FocusAdapter() {
             @Override
-            public void focusLost(java.awt.event.FocusEvent e) {
+            public void focusLost(FocusEvent e) {
                 hitungTotal();
             }
         });
@@ -210,81 +262,79 @@ public class TransaksiPanel extends JPanel {
             return;
         }
         int jumlah = (Integer) spJumlah.getValue();
-        if (jumlah > sp.getStok()) {
+        int sudahDiKeranjang = 0;
+        for (DetailServis d : keranjang) {
+            if (d.getIdSparepart() == sp.getId()) {
+                sudahDiKeranjang += d.getJumlah();
+            }
+        }
+        // Pengecekan cepat agar pengguna langsung tahu; keputusan akhir tetap di service
+        if (sudahDiKeranjang + jumlah > sp.getStok()) {
             JOptionPane.showMessageDialog(this,
-                    "Stok " + sp.getNama() + " tidak cukup. Sisa stok: " + sp.getStok() + ".",
+                    "Stok " + sp.getNama() + " tidak cukup. Sisa stok: " + sp.getStok()
+                            + ", sudah di daftar: " + sudahDiKeranjang + ".",
                     "Stok Tidak Cukup", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        DetailServis detail = new DetailServis(sp.getId(), sp.getNama(), jumlah, sp.getHarga());
+        keranjang.add(detail);
         tabelModel.addRow(new Object[]{
                 sp.getDisplayName(), jumlah,
                 FormatUtil.formatRupiah(sp.getHarga()),
-                FormatUtil.formatRupiah(sp.getHarga() * jumlah)});
+                FormatUtil.formatRupiah(detail.getSubtotal())});
         hitungTotal();
     }
 
     private void hapusBarisTerpilih() {
         int baris = tabel.getSelectedRow();
         if (baris >= 0) {
+            keranjang.remove(baris);
             tabelModel.removeRow(baris);
             hitungTotal();
         }
     }
 
-    private double biayaJasa() throws BusinessException {
-        double nilai = FormatUtil.parseRupiah(tfBiayaJasa.getText());
-        if (nilai < 0) {
-            throw new BusinessException("Biaya jasa tidak boleh negatif.");
-        }
-        return nilai;
-    }
-
-    private double totalSparepart() {
-        double total = 0;
-        for (int i = 0; i < tabelModel.getRowCount(); i++) {
-            int jumlah = (Integer) tabelModel.getValueAt(i, 1);
-            String harga = (String) tabelModel.getValueAt(i, 2);
-            try {
-                total += jumlah * FormatUtil.parseRupiah(harga);
-            } catch (BusinessException e) {
-                // Nilai kolom dibuat oleh formatRupiah sendiri, jadi tidak mungkin tidak valid
-                throw new IllegalStateException(e);
-            }
-        }
-        return total;
-    }
-
     private void hitungTotal() {
         try {
-            lblTotal.setText("Total: " + FormatUtil.formatRupiah(biayaJasa() + totalSparepart()));
+            double biayaJasa = FormatUtil.parseRupiah(tfBiayaJasa.getText());
+            lblTotal.setText("Total: " + FormatUtil.formatRupiah(orderService.hitungTotal(biayaJasa, keranjang)));
         } catch (BusinessException e) {
             lblTotal.setText("Total: -");
         }
     }
 
     private void simpan() {
+        Pilihan pelanggan = (Pilihan) cbPelanggan.getSelectedItem();
+        Pilihan kendaraan = (Pilihan) cbKendaraan.getSelectedItem();
+        Mekanik mekanik = (Mekanik) cbMekanik.getSelectedItem();
         try {
-            if (tfKeluhan.getText().trim().isEmpty()) {
-                throw new BusinessException("Keluhan wajib diisi.");
-            }
-            double total = biayaJasa() + totalSparepart();
-            if (total <= 0) {
-                throw new BusinessException("Isi biaya jasa atau tambahkan minimal satu sparepart.");
-            }
-            // TODO sambungkan: panggil OrderServisService.buatOrder(...) setelah modul Yosua di-merge
+            double biayaJasa = FormatUtil.parseRupiah(tfBiayaJasa.getText());
+            OrderServis order = orderService.buatOrder(
+                    pelanggan == null ? 0 : pelanggan.id,
+                    kendaraan == null ? 0 : kendaraan.id,
+                    mekanik == null ? 0 : mekanik.getId(),
+                    tfKeluhan.getText(), biayaJasa, keranjang);
             JOptionPane.showMessageDialog(this,
-                    "Mode dummy: order belum disimpan ke database.\nTotal: " + FormatUtil.formatRupiah(total),
-                    "Simpan Order", JOptionPane.INFORMATION_MESSAGE);
+                    "Order #" + order.getId() + " berhasil disimpan.\nTotal: "
+                            + FormatUtil.formatRupiah(order.getTotalBiaya()),
+                    "Order Tersimpan", JOptionPane.INFORMATION_MESSAGE);
+            reset();
+            muatDataMaster(); // stok sparepart sudah berubah
         } catch (BusinessException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+            tampilkanError(e);
         }
     }
 
     private void reset() {
         tfKeluhan.setText("");
         tfBiayaJasa.setText("0");
+        keranjang.clear();
         tabelModel.setRowCount(0);
         spJumlah.setValue(1);
         hitungTotal();
+    }
+
+    private void tampilkanError(BusinessException e) {
+        JOptionPane.showMessageDialog(this, e.getMessage(), "Peringatan", JOptionPane.WARNING_MESSAGE);
     }
 }
