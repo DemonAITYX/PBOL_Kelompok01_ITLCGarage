@@ -139,6 +139,21 @@ public class OrderServisService {
         }
     }
 
+    /**
+     * Memajukan status satu tahap (BARU -> PROSES -> SELESAI).
+     *
+     * @return status baru
+     */
+    public String lanjutkanStatus(int id) throws BusinessException {
+        OrderServis order = getById(id);
+        String berikutnya = urutanBerikutnya(order.getStatus());
+        if (berikutnya.isEmpty()) {
+            throw new BusinessException("Order #" + id + " sudah selesai.");
+        }
+        ubahStatus(id, berikutnya);
+        return berikutnya;
+    }
+
     /** Memvalidasi tiap baris, mengisi harga dan nama dari database, dan menggabung baris duplikat. */
     private List<DetailServis> siapkanDetail(List<DetailServis> permintaan) throws BusinessException {
         Map<Integer, DetailServis> hasil = new LinkedHashMap<>();
