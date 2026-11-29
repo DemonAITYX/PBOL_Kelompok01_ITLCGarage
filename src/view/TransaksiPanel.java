@@ -3,11 +3,15 @@ package view;
 import exception.BusinessException;
 import model.AbstractEntity;
 import model.DetailServis;
+import model.Kendaraan;
 import model.Mekanik;
 import model.OrderServis;
+import model.Pelanggan;
 import model.Sparepart;
+import service.KendaraanService;
 import service.MekanikService;
 import service.OrderServisService;
+import service.PelangganService;
 import service.SparepartService;
 import util.FormatUtil;
 
@@ -45,37 +49,23 @@ import java.util.List;
  * (validasi, kalkulasi, potong stok) ada di OrderServisService.
  * Dipasang sebagai kartu di MainFrame (CardLayout).
  *
- * Catatan: Pelanggan dan Kendaraan masih memakai pilihan dummy sampai modulnya
- * (Albariqi) tersedia. Mekanik dan Sparepart sudah diambil dari database.
+ * Pelanggan, kendaraan (hanya milik pelanggan terpilih), mekanik, dan sparepart
+ * diambil dari database lewat service.
  */
 public class TransaksiPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    /** Pilihan sederhana (id + label) untuk combo pelanggan dan kendaraan sementara. */
-    private static class Pilihan {
-        final int id;
-        final String label;
-
-        Pilihan(int id, String label) {
-            this.id = id;
-            this.label = label;
-        }
-
-        @Override
-        public String toString() {
-            return label;
-        }
-    }
-
     private static final String[] KOLOM = {"Sparepart", "Jumlah", "Harga", "Subtotal"};
 
-    private final OrderServisService orderService;
-    private final SparepartService sparepartService;
-    private final MekanikService mekanikService;
+    private final transient OrderServisService orderService;
+    private final transient SparepartService sparepartService;
+    private final transient MekanikService mekanikService;
+    private final transient PelangganService pelangganService;
+    private final transient KendaraanService kendaraanService;
 
-    private final JComboBox<Pilihan> cbPelanggan = new JComboBox<>();
-    private final JComboBox<Pilihan> cbKendaraan = new JComboBox<>();
+    private final JComboBox<Pelanggan> cbPelanggan = new JComboBox<>();
+    private final JComboBox<Kendaraan> cbKendaraan = new JComboBox<>();
     private final JComboBox<Mekanik> cbMekanik = new JComboBox<>();
     private final JTextField tfKeluhan = new JTextField(24);
     private final JTextField tfBiayaJasa = new JTextField("0", 12);
@@ -96,20 +86,24 @@ public class TransaksiPanel extends JPanel {
     private final List<DetailServis> keranjang = new ArrayList<>();
 
     public TransaksiPanel() {
-        this(new OrderServisService(), new SparepartService(), new MekanikService());
+        this(new OrderServisService(), new SparepartService(), new MekanikService(),
+                new PelangganService(), new KendaraanService());
     }
 
     // Overloading: dependensi bisa diganti (mis. untuk pengujian)
     public TransaksiPanel(OrderServisService orderService, SparepartService sparepartService,
-                          MekanikService mekanikService) {
+                          MekanikService mekanikService, PelangganService pelangganService,
+                          KendaraanService kendaraanService) {
         this.orderService = orderService;
         this.sparepartService = sparepartService;
         this.mekanikService = mekanikService;
+        this.pelangganService = pelangganService;
+        this.kendaraanService = kendaraanService;
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         pasangRenderer();
-        muatPilihanSementara();
+        cbPelanggan.addActionListener(e -> muatKendaraanPelanggan());
         muatDataMaster();
         add(buatForm(), BorderLayout.NORTH);
         add(buatTabel(), BorderLayout.CENTER);
@@ -132,21 +126,35 @@ public class TransaksiPanel extends JPanel {
         };
         cbMekanik.setRenderer(renderer);
         cbSparepart.setRenderer(renderer);
+        cbPelanggan.setRenderer(renderer);
+        cbKendaraan.setRenderer(renderer);
     }
 
-    /** Sementara, sampai modul Pelanggan dan Kendaraan tersedia. */
-    private void muatPilihanSementara() {
-        cbPelanggan.addItem(new Pilihan(1, "Budi Santoso"));
-        cbPelanggan.addItem(new Pilihan(2, "Siti Rahma"));
-        cbKendaraan.addItem(new Pilihan(1, "BK 1234 AB - Honda Beat"));
-        cbKendaraan.addItem(new Pilihan(2, "BK 5678 CD - Yamaha NMAX"));
+    /** Mengisi combo kendaraan dengan kendaraan milik pelanggan yang sedang dipilih. */
+    private void muatKendaraanPelanggan() {
+        cbKendaraan.removeAllItems();
+        Pelanggan pelanggan = (Pelanggan) cbPelanggan.getSelectedItem();
+        if (pelanggan == null) {
+            return;
+        }
+        try {
+            for (Kendaraan k : kendaraanService.getByPelanggan(pelanggan.getId())) {
+                cbKendaraan.addItem(k);
+            }
+        } catch (BusinessException e) {
+            tampilkanError(e);
+        }
     }
 
-    /** Memuat mekanik dan sparepart dari database lewat service. */
+    /** Memuat pelanggan, mekanik, dan sparepart dari database lewat service. */
     private void muatDataMaster() {
+        cbPelanggan.removeAllItems();
         cbMekanik.removeAllItems();
         cbSparepart.removeAllItems();
         try {
+            for (Pelanggan p : pelangganService.getAll()) {
+                cbPelanggan.addItem(p); // pemilihan otomatis memicu muatKendaraanPelanggan()
+            }
             for (Mekanik m : mekanikService.getAll()) {
                 cbMekanik.addItem(m);
             }
@@ -304,14 +312,14 @@ public class TransaksiPanel extends JPanel {
     }
 
     private void simpan() {
-        Pilihan pelanggan = (Pilihan) cbPelanggan.getSelectedItem();
-        Pilihan kendaraan = (Pilihan) cbKendaraan.getSelectedItem();
+        Pelanggan pelanggan = (Pelanggan) cbPelanggan.getSelectedItem();
+        Kendaraan kendaraan = (Kendaraan) cbKendaraan.getSelectedItem();
         Mekanik mekanik = (Mekanik) cbMekanik.getSelectedItem();
         try {
             double biayaJasa = FormatUtil.parseRupiah(tfBiayaJasa.getText());
             OrderServis order = orderService.buatOrder(
-                    pelanggan == null ? 0 : pelanggan.id,
-                    kendaraan == null ? 0 : kendaraan.id,
+                    pelanggan == null ? 0 : pelanggan.getId(),
+                    kendaraan == null ? 0 : kendaraan.getId(),
                     mekanik == null ? 0 : mekanik.getId(),
                     tfKeluhan.getText(), biayaJasa, keranjang);
             JOptionPane.showMessageDialog(this,
