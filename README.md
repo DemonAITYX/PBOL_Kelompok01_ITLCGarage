@@ -1,1 +1,118 @@
-# PBOL_Kelompok01_ITLCGarage
+# ITLCGarage — Sistem Manajemen Bengkel Servis Motor
+
+Aplikasi desktop Java Swing + JDBC (MySQL) untuk Tugas Besar PPBOL Kelompok 01.
+Mencatat order servis motor, pemakaian sparepart, dan stok bengkel.
+
+## Arsitektur
+
+Kode dipisah per lapisan di folder `src/`:
+
+| Paket | Tanggung jawab |
+|---|---|
+| `view/` | Tampilan Java Swing dan event. Tidak berisi SQL. |
+| `service/` | Aturan bisnis dan validasi. Melempar `BusinessException` jika aturan dilanggar. |
+| `dao/` | Query SQL/JDBC saja, melalui kontrak `CrudRepository<T>`. Tidak menampilkan dialog. |
+| `model/` | Entity turunan `AbstractEntity`. |
+| `exception/` | `BusinessException`. |
+| `util/` | `DatabaseConnection`, `FormatUtil`, dan utilitas lain. |
+
+Alur satu permintaan: **view** -> **service** (validasi) -> **dao** (SQL) -> database.
+Kesalahan dari DAO (`SQLException`) dibungkus service menjadi `BusinessException`
+berpesan Indonesia, lalu view menampilkannya ke pengguna.
+
+## Entitas dan Relasi
+
+```mermaid
+erDiagram
+    USERS {
+        int id PK
+        string username UK
+        string password
+        string nama_lengkap
+        string role
+    }
+    SPAREPART {
+        int id PK
+        string kode UK
+        string nama
+        double harga
+        int stok
+    }
+    MEKANIK {
+        int id PK
+        string nama
+        string no_hp
+        string spesialisasi
+    }
+    ORDER_SERVIS {
+        int id PK
+        int id_pelanggan FK
+        int id_kendaraan FK
+        int id_mekanik FK
+        datetime tanggal
+        string keluhan
+        double biaya_jasa
+        double total_biaya
+        string status
+    }
+    DETAIL_SERVIS {
+        int id PK
+        int id_order FK
+        int id_sparepart FK
+        int jumlah
+        double harga_satuan
+    }
+    PELANGGAN ||--o{ ORDER_SERVIS : "membuat"
+    KENDARAAN ||--o{ ORDER_SERVIS : "diservis"
+    MEKANIK ||--o{ ORDER_SERVIS : "menangani"
+    ORDER_SERVIS ||--o{ DETAIL_SERVIS : "memiliki"
+    SPAREPART ||--o{ DETAIL_SERVIS : "dipakai pada"
+```
+
+`PELANGGAN` dan `KENDARAAN` masih dalam pengerjaan, jadi `order_servis` saat ini
+hanya menyimpan id keduanya.
+
+## Aturan Bisnis
+
+**Autentikasi**
+- Username dan password wajib diisi. Pesan gagal login sengaja sama untuk username salah
+  maupun password salah.
+- Password disimpan sebagai hash SHA-256, tidak pernah sebagai teks asli.
+- Hanya pengguna ber-role `ADMIN` yang boleh menambah pengguna. Password minimal 6 karakter.
+  Role yang valid: `ADMIN` dan `KASIR`.
+
+**Sparepart**
+- Kode unik dan wajib diisi, nama wajib diisi, harga dan stok tidak boleh negatif.
+- Stok tidak boleh minus. Pengurangan stok ditolak jika stok tidak cukup.
+- Stok dianggap menipis jika kurang dari atau sama dengan 5.
+
+**Order Servis**
+- Pelanggan, kendaraan, mekanik, dan keluhan wajib diisi.
+- Order harus memiliki biaya jasa lebih dari 0 atau minimal satu sparepart.
+- Jumlah tiap sparepart harus lebih dari 0. Baris dengan sparepart sama digabung.
+- Harga satuan selalu diambil dari data sparepart saat transaksi dibuat, bukan dari input
+  pengguna, lalu disimpan di `detail_servis` agar riwayat tidak berubah jika harga master berubah.
+- **Total biaya = biaya jasa + jumlah (jumlah x harga satuan) seluruh sparepart.**
+- Penyimpanan order, detail, dan pemotongan stok berjalan dalam **satu transaksi database**.
+  Jika stok kurang atau ada langkah gagal, semuanya dibatalkan dan stok tidak berubah.
+- Status hanya boleh maju satu tahap: `BARU` -> `PROSES` -> `SELESAI`.
+- Menghapus order tidak mengembalikan stok.
+
+## Konfigurasi Database
+
+1. Salin `db.properties.example` menjadi `db.properties`, lalu sesuaikan URL, user, dan password.
+2. Buat database `itlc_garage` dan jalankan `database/schema.sql` lalu `database/seed.sql`
+   (file ini sedang disiapkan di branch DB Engineer).
+3. Letakkan driver MySQL Connector/J di folder `lib/` (tidak ikut di repo).
+
+`db.properties` berisi kredensial lokal dan sudah di-ignore oleh git.
+
+## Anggota Tim
+
+| Nama | Peran |
+|---|---|
+| Nabil Akbar Soufyan | Project Manager + Backend |
+| Muhammad Vasha Nadar | DB Engineer + Backend |
+| Yosua Valentino Gulo | System Analyst + Backend |
+| Albariqi Deanda Tarigan | Frontend + UI/UX |
+| Bayu Pranoto | Frontend + QA |
