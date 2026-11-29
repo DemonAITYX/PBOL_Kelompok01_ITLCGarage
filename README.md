@@ -101,8 +101,10 @@ hanya menyimpan id keduanya.
 ## Konfigurasi Database
 
 1. Salin `db.properties.example` menjadi `db.properties`, lalu sesuaikan URL, user, dan password.
-2. Buat database `itlc_garage` dan jalankan `database/schema.sql` lalu `database/seed.sql`
-   (file ini sedang disiapkan di branch DB Engineer).
+2. Jalankan `database/schema.sql` lalu `database/seed.sql`:
+   `mysql -u root -p < database/schema.sql` dan `mysql -u root -p itlc_garage < database/seed.sql`.
+   **Peringatan:** `schema.sql` menjalankan `DROP DATABASE IF EXISTS itlc_garage`, sehingga seluruh data lama
+   di database itu terhapus. Akun awal: username `admin`, password `admin123`.
 3. Letakkan driver MySQL Connector/J di folder `lib/` (tidak ikut di repo).
 
 `db.properties` berisi kredensial lokal dan sudah di-ignore oleh git.
