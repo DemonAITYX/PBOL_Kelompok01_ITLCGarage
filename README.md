@@ -109,6 +109,27 @@ hanya menyimpan id keduanya.
 
 `db.properties` berisi kredensial lokal dan sudah di-ignore oleh git.
 
+## Menjalankan Aplikasi
+
+Dari folder utama proyek (agar `db.properties` terbaca), setelah database siap:
+
+PowerShell (Windows):
+
+```
+javac -d out -cp lib/mysql-connector-j-26.10.0.jar (Get-ChildItem -Recurse src -Filter *.java).FullName
+java -cp "out;lib/mysql-connector-j-26.10.0.jar" view.MainFrame
+```
+
+Git Bash / Linux / macOS (pakai `:` pada classpath di Linux dan macOS):
+
+```
+javac -d out -cp lib/mysql-connector-j-26.10.0.jar $(find src -name "*.java")
+java -cp "out:lib/mysql-connector-j-26.10.0.jar" view.MainFrame
+```
+
+Masuk dengan akun admin dari seed.
+Menu tersedia di sidebar dan menu bar: Beranda, Pelanggan, Kendaraan, Order Servis, dan Riwayat.
+
 ## Anggota Tim
 
 | Nama | Peran |
