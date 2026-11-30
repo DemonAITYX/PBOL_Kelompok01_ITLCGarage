@@ -49,7 +49,7 @@ Temuan: tidak ada skenario yang menyimpang dari aturan di README pada lapisan se
 
 ### Uji regresi bug
 
-Berkas: `test/PerbaikanBugTest.java` (62 skenario, tanpa database). Menjaga agar bug berikut tidak kembali:
+Berkas: `test/PerbaikanBugTest.java` (67 skenario, tanpa database). Menjaga agar bug berikut tidak kembali:
 harga sparepart berlipat sepuluh saat diubah, `NaN`/`Infinity`/`5d` lolos sebagai nominal, pencarian
 sparepart dan mekanik yang tidak berfungsi, input lebih panjang dari kolom database yang memunculkan
 pesan menyesatkan, order dengan kendaraan milik pelanggan lain, sel CSV berawalan rumus,
@@ -58,7 +58,7 @@ mundur saat dua pengguna mengubah bersamaan, huruf besar-kecil yang bergantung l
 serta pesan login saat database tidak bisa dihubungi.
 
 Dijalankan dengan cara yang sama seperti `SkenarioTest`, dengan nama kelas `PerbaikanBugTest`.
-Hasil terakhir: **62 lulus, 0 gagal**.
+Hasil terakhir: **67 lulus, 0 gagal**.
 
 Seluruh source sekarang hanya berisi karakter ASCII, jadi `javac` berhasil dengan encoding bawaan apa pun
 (sebelumnya gagal di Windows dengan JDK lama karena karakter BOM mentah di `CsvExporter`).
@@ -113,8 +113,11 @@ aplikasi dijalankan sesuai README. Isi kolom Hasil dengan LULUS/GAGAL dan catata
 | M-T06 | Jumlah sparepart melebihi stok | Ditolak, stok di database tidak berubah | |
 | M-T07 | Buat order dua sparepart, yang kedua dibuat gagal (mis. stok diubah lewat database di tengah proses) | Order tidak tersimpan, stok sparepart pertama tidak terpotong | |
 | M-T08 | Order sukses lalu cek stok | Stok berkurang sesuai jumlah | |
-| M-T09 | Riwayat: lanjut status BARU -> PROSES -> SELESAI | Status maju satu tahap | |
-| M-T10 | Riwayat: lanjut status pada order SELESAI | Pesan sudah selesai | |
+| M-T09 | Riwayat: pilih order BARU, lihat dropdown "Ubah status" | Pilihannya BARU dan PROSES; tombol Simpan Status aktif | |
+| M-T10 | Pilih PROSES lalu Simpan Status, jawab Ya | Status berubah di tabel dan database; ulangi untuk PROSES -> SELESAI | |
+| M-T11 | Pilih PROSES lalu Simpan Status, jawab Tidak | Status tidak berubah | |
+| M-T12 | Pilih order SELESAI | Dropdown dan tombol nonaktif, tertulis "sudah selesai" | |
+| M-T13 | Tekan Simpan Status tanpa mengganti pilihan | Pesan agar memilih status berikutnya; status tidak berubah | |
 
 ### Beranda (stok menipis)
 

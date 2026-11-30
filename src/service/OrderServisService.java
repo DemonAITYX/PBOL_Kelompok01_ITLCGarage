@@ -161,6 +161,20 @@ public class OrderServisService {
     }
 
     /**
+     * Pilihan untuk dropdown status: status order saat ini (pilihan pertama) dan tahap berikutnya.
+     * Order SELESAI hanya punya satu pilihan karena status tidak dapat dimundurkan atau dilompati.
+     */
+    public List<String> getStatusTersedia(String statusSekarang) {
+        List<String> hasil = new ArrayList<>();
+        hasil.add(statusSekarang);
+        String berikutnya = urutanBerikutnya(statusSekarang);
+        if (!berikutnya.isEmpty()) {
+            hasil.add(berikutnya);
+        }
+        return hasil;
+    }
+
+    /**
      * Memajukan status satu tahap (BARU -> PROSES -> SELESAI).
      *
      * @return status baru

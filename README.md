@@ -117,6 +117,8 @@ erDiagram
 - **Total biaya = biaya jasa + jumlah (jumlah x harga satuan) seluruh sparepart.**
 - Penyimpanan order, detail, dan pemotongan stok berjalan dalam **satu transaksi database**.
   Jika stok kurang atau ada langkah gagal, semuanya dibatalkan dan stok tidak berubah.
+- Status diubah lewat dropdown "Ubah status" di bawah tabel pada layar Laporan & Riwayat (pilih order, pilih status
+  berikutnya, Simpan Status, lalu konfirmasi).
 - Status hanya boleh maju satu tahap: `BARU` -> `PROSES` -> `SELESAI`. Jika dua pengguna mengubah order yang sama
   bersamaan, perubahan yang kedua ditolak agar status tidak mundur.
 - Menghapus order tidak mengembalikan stok.
