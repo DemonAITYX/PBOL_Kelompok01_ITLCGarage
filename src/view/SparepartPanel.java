@@ -104,7 +104,8 @@ public class SparepartPanel extends AbstractMasterPanel<Sparepart> {
     protected void isiForm(Sparepart sp) {
         tfKode.setText(sp.getKode());
         tfNama.setText(sp.getNama());
-        tfHarga.setText(String.valueOf(sp.getHarga()));
+        // Format rupiah agar bisa dibaca kembali oleh parseRupiah (String.valueOf menghasilkan "25000.0")
+        tfHarga.setText(FormatUtil.formatRupiah(sp.getHarga()));
         spStok.setValue(sp.getStok());
     }
 
