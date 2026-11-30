@@ -70,6 +70,10 @@ public class SparepartPanel extends AbstractMasterPanel<Sparepart> {
         area.add(new JLabel("   Cari kode/nama:"));
         area.add(tfCari);
         area.add(btnCari);
+
+        JButton btnRestock = UIStyle.tombolSekunder("Restock");
+        btnRestock.addActionListener(e -> restock());
+        area.add(btnRestock);
     }
 
     @Override
