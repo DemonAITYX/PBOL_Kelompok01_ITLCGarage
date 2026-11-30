@@ -19,11 +19,13 @@ import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -44,6 +46,11 @@ public class MainFrame extends JFrame {
     public static final String HALAMAN_MEKANIK = "Mekanik";
     public static final String HALAMAN_ORDER = "Order Servis";
     public static final String HALAMAN_RIWAYAT = "Laporan & Riwayat";
+    public static final String HALAMAN_USER = "Kelola User";
+
+    /** Halaman yang hanya boleh dibuka ADMIN. */
+    private static final Set<String> HALAMAN_ADMIN =
+            Set.of(HALAMAN_SPAREPART, HALAMAN_MEKANIK, HALAMAN_USER);
 
     private final transient AuthService authService = new AuthService();
     private final CardLayout rootLayout = new CardLayout();
@@ -54,6 +61,7 @@ public class MainFrame extends JFrame {
     private final LoginPanel loginPanel;
     private final transient Map<String, Supplier<JPanel>> halaman = new LinkedHashMap<>();
     private final Map<String, JButton> tombolNav = new LinkedHashMap<>();
+    private final Map<String, Component> jarakNav = new LinkedHashMap<>();
     private String halamanAktif;
     private JMenuBar menuBar;
 
@@ -88,6 +96,16 @@ public class MainFrame extends JFrame {
         halaman.put(HALAMAN_MEKANIK, MekanikPanel::new);
         halaman.put(HALAMAN_ORDER, TransaksiPanel::new);
         halaman.put(HALAMAN_RIWAYAT, LaporanPanel::new);
+        halaman.put(HALAMAN_USER, () -> new UserPanel(authService));
+    }
+
+    private boolean adalahAdmin() {
+        User user = authService.getCurrentUser();
+        return user != null && user.isAdmin();
+    }
+
+    private boolean bolehMembuka(String kunci) {
+        return !HALAMAN_ADMIN.contains(kunci) || adalahAdmin();
     }
 
     private JPanel buatLayarAplikasi() {
@@ -118,8 +136,10 @@ public class MainFrame extends JFrame {
         for (String nama : halaman.keySet()) {
             JButton tombol = buatTombolNav(nama);
             tombolNav.put(nama, tombol);
+            Component jarak = Box.createVerticalStrut(4);
+            jarakNav.put(nama, jarak);
             sidebar.add(tombol);
-            sidebar.add(Box.createVerticalStrut(4));
+            sidebar.add(jarak);
         }
         sidebar.add(Box.createVerticalGlue());
 
@@ -175,8 +195,12 @@ public class MainFrame extends JFrame {
         JMenu master = new JMenu("Data Master");
         master.add(itemHalaman("Pelanggan", HALAMAN_PELANGGAN));
         master.add(itemHalaman("Kendaraan", HALAMAN_KENDARAAN));
-        master.add(itemHalaman("Sparepart", HALAMAN_SPAREPART));
-        master.add(itemHalaman("Mekanik", HALAMAN_MEKANIK));
+        if (adalahAdmin()) {
+            master.add(itemHalaman("Sparepart", HALAMAN_SPAREPART));
+            master.add(itemHalaman("Mekanik", HALAMAN_MEKANIK));
+            master.addSeparator();
+            master.add(itemHalaman("Kelola User", HALAMAN_USER));
+        }
 
         JMenu transaksi = new JMenu("Transaksi");
         transaksi.add(itemHalaman("Order Servis", HALAMAN_ORDER));
@@ -206,6 +230,10 @@ public class MainFrame extends JFrame {
         if (pembuat == null) {
             return;
         }
+        if (!bolehMembuka(kunci)) {
+            UIStyle.pesanPeringatan(this, "Halaman " + kunci + " khusus admin.");
+            return;
+        }
         for (java.awt.Component lama : konten.getComponents()) {
             if (kunci.equals(lama.getName())) {
                 konten.remove(lama);
@@ -226,6 +254,12 @@ public class MainFrame extends JFrame {
 
     private void setelahLogin(User user) {
         lblUser.setText(user.getNamaLengkap() + " (" + user.getRole() + ")");
+        for (Map.Entry<String, JButton> e : tombolNav.entrySet()) {
+            boolean tampil = bolehMembuka(e.getKey());
+            e.getValue().setVisible(tampil);
+            jarakNav.get(e.getKey()).setVisible(tampil);
+        }
+        menuBar = buatMenuBar();
         setJMenuBar(menuBar);
         rootLayout.show(root, KARTU_APLIKASI);
         tampilkan(HALAMAN_BERANDA);
