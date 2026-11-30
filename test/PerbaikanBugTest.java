@@ -41,6 +41,7 @@ public class PerbaikanBugTest {
         ujiBalapanStatus();
         ujiAuthTambahan();
         ujiLocale();
+        ujiPilihanStatus();
         System.out.println();
         System.out.println("Hasil: " + lulus + " lulus, " + gagal + " gagal");
         System.exit(gagal == 0 ? 0 : 1);
@@ -237,6 +238,21 @@ public class PerbaikanBugTest {
         } finally {
             java.util.Locale.setDefault(semula);
         }
+    }
+
+    private static void ujiPilihanStatus() {
+        System.out.println("== Pilihan dropdown status ==");
+        OrderServisService os = ordersService(1);
+        cek("D01 BARU: pilihan BARU dan PROSES",
+                java.util.Arrays.asList("BARU", "PROSES").equals(os.getStatusTersedia("BARU")));
+        cek("D02 PROSES: pilihan PROSES dan SELESAI",
+                java.util.Arrays.asList("PROSES", "SELESAI").equals(os.getStatusTersedia("PROSES")));
+        cek("D03 SELESAI: hanya satu pilihan (tidak bisa mundur)",
+                java.util.Arrays.asList("SELESAI").equals(os.getStatusTersedia("SELESAI")));
+        int id = ambil(() -> os.buatOrder(1, 1, 1, "Mogok", 50000, null)).getId();
+        tolak("D04 loncat BARU ke SELESAI tetap ditolak walau dipilih paksa", "tidak dapat diubah",
+                () -> os.ubahStatus(id, "SELESAI"));
+        berhasil("D05 pilihan dari dropdown (PROSES) diterima", () -> os.ubahStatus(id, os.getStatusTersedia("BARU").get(1)));
     }
 
     // ---------- bantu ----------
