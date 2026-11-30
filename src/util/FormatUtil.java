@@ -47,11 +47,22 @@ public final class FormatUtil {
             throw new BusinessException("Nominal wajib diisi.");
         }
         String bersih = teks.trim().replace("Rp", "").replace(" ", "").replace(".", "");
-        try {
-            return Double.parseDouble(bersih.replace(',', '.'));
-        } catch (NumberFormatException e) {
-            throw new BusinessException("Nominal '" + teks.trim() + "' bukan angka yang valid.", e);
+        // Hanya angka dengan koma desimal opsional; menolak "NaN", "Infinity", "5d", dan "1e3"
+        if (!bersih.matches("-?\\d+(,\\d+)?")) {
+            throw new BusinessException("Nominal '" + teks.trim() + "' bukan angka yang valid.");
         }
+        return Double.parseDouble(bersih.replace(',', '.'));
+    }
+
+    /**
+     * Angka polos untuk diisikan ke kolom input (tanpa pemisah ribuan), supaya dibaca balik
+     * persis sama oleh {@link #parseRupiah(String)}. 55000.0 menjadi "55000", 1500.5 menjadi "1500,5".
+     */
+    public static String formatInput(double nilai) {
+        if (nilai == Math.rint(nilai) && Math.abs(nilai) < 1e15) {
+            return String.valueOf((long) nilai);
+        }
+        return String.valueOf(nilai).replace('.', ',');
     }
 
     /**
