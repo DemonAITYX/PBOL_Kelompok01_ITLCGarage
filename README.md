@@ -14,7 +14,7 @@ Kode dipisah per lapisan di folder `src/`:
 | `dao/` | Query SQL/JDBC saja, melalui kontrak `CrudRepository<T>`. Tidak menampilkan dialog. |
 | `model/` | Entity turunan `AbstractEntity`. |
 | `exception/` | `BusinessException`. |
-| `util/` | `DatabaseConnection`, `FormatUtil`, dan utilitas lain. |
+| `util/` | `DatabaseConnection`, `FormatUtil`, `CsvExporter`, dan utilitas lain. |
 
 Alur satu permintaan: **view** -> **service** (validasi) -> **dao** (SQL) -> database.
 Kesalahan dari DAO (`SQLException`) dibungkus service menjadi `BusinessException`
@@ -98,6 +98,14 @@ hanya menyimpan id keduanya.
 - Status hanya boleh maju satu tahap: `BARU` -> `PROSES` -> `SELESAI`.
 - Menghapus order tidak mengembalikan stok.
 
+**Laporan**
+- Filter: tanggal awal, tanggal akhir (format `dd/MM/yyyy`, boleh kosong, kedua batas inklusif), dan status
+  (`SEMUA`, `BARU`, `PROSES`, `SELESAI`). Tanggal awal tidak boleh setelah tanggal akhir.
+- Omzet = jumlah `total_biaya` seluruh order yang lolos filter. Untuk omzet yang sudah pasti, pilih status `SELESAI`.
+- Rekap per mekanik: jumlah order dan total pendapatan tiap mekanik, sesuai filter yang sama.
+- Ekspor menulis tabel yang sedang tampil. `.csv` memakai pemisah `;` (cocok untuk Excel berlokal Indonesia),
+  `.txt` memakai tab.
+
 ## Konfigurasi Database
 
 1. Salin `db.properties.example` menjadi `db.properties`, lalu sesuaikan URL, user, dan password.
@@ -128,7 +136,7 @@ java -cp "out:lib/mysql-connector-j-26.10.0.jar" view.MainFrame
 ```
 
 Masuk dengan akun admin dari seed.
-Menu tersedia di sidebar dan menu bar: Beranda, Pelanggan, Kendaraan, Order Servis, dan Riwayat.
+Menu tersedia di sidebar dan menu bar: Beranda, Pelanggan, Kendaraan, Order Servis, serta Laporan & Riwayat (filter tanggal dan status, rekap per mekanik, ekspor CSV/TXT).
 
 ## Anggota Tim
 
