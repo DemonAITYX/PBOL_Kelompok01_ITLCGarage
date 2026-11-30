@@ -1,0 +1,225 @@
+import dao.MekanikDAO;
+import dao.SparepartDAO;
+import exception.BusinessException;
+import model.Kendaraan;
+import model.Mekanik;
+import model.Pelanggan;
+import model.Sparepart;
+import service.KendaraanService;
+import service.MekanikService;
+import service.OrderServisService;
+import service.PelangganService;
+import service.SparepartService;
+import util.CsvExporter;
+import util.FormatUtil;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Uji regresi untuk bug yang ditemukan saat pemeriksaan menyeluruh, tanpa database.
+ * Jalankan seperti SkenarioTest (lihat docs/pengujian.md): java -cp out PerbaikanBugTest
+ */
+public class PerbaikanBugTest {
+
+    private static int lulus;
+    private static int gagal;
+
+    public static void main(String[] args) throws Exception {
+        ujiNominal();
+        ujiPencarian();
+        ujiPanjangInput();
+        ujiAngkaTidakValid();
+        ujiKepemilikanKendaraan();
+        ujiCsvRumus();
+        System.out.println();
+        System.out.println("Hasil: " + lulus + " lulus, " + gagal + " gagal");
+        System.exit(gagal == 0 ? 0 : 1);
+    }
+
+    private static void ujiNominal() {
+        System.out.println("== Nominal ==");
+        cek("B01 harga 55000.0 diisikan ke form sebagai \"55000\"", "55000".equals(FormatUtil.formatInput(55000.0)));
+        cek("B02 isi form lalu dibaca balik tidak berubah (bug harga x10)",
+                ambil(() -> FormatUtil.parseRupiah(FormatUtil.formatInput(55000.0))) == 55000.0);
+        cek("B03 harga desimal bulat-balik: 1500.5", ambil(() -> FormatUtil.parseRupiah(FormatUtil.formatInput(1500.5))) == 1500.5);
+        cek("B04 format Rp tetap terbaca", ambil(() -> FormatUtil.parseRupiah("Rp 1.500.000")) == 1500000.0);
+        cek("B05 koma desimal tetap terbaca", ambil(() -> FormatUtil.parseRupiah("1.500,50")) == 1500.5);
+        cek("B06 angka negatif tetap terbaca agar ditolak service", ambil(() -> FormatUtil.parseRupiah("-5")) == -5.0);
+        for (String t : new String[]{"NaN", "Infinity", "5d", "1e3", "abc", "1,2,3"}) {
+            tolak("B07 nominal \"" + t + "\" ditolak", "bukan angka", () -> FormatUtil.parseRupiah(t));
+        }
+    }
+
+    private static void ujiPencarian() {
+        System.out.println("== Pencarian ==");
+        SparepartDAO spDao = new SparepartDAO() {
+            @Override
+            public List<Sparepart> findAll() {
+                List<Sparepart> l = new ArrayList<>();
+                l.add(new Sparepart(1, "SP-001", "Oli Mesin", 55000, 20));
+                l.add(new Sparepart(2, "SP-002", "Kampas Rem", 85000, 10));
+                l.add(new Sparepart(3, "BS-003", "Busi", 25000, 4));
+                return l;
+            }
+        };
+        SparepartService sp = new SparepartService(spDao);
+        cek("C01 cari sparepart berdasar nama", jumlah(() -> sp.cari("oli")) == 1);
+        cek("C02 cari sparepart berdasar kode, tidak peka huruf besar", jumlah(() -> sp.cari("bs-")) == 1);
+        cek("C03 cari sparepart kode bersama", jumlah(() -> sp.cari("SP-")) == 2);
+        cek("C04 cari sparepart tidak ketemu", jumlah(() -> sp.cari("zzz")) == 0);
+        cek("C05 kata kunci kosong mengembalikan semua", jumlah(() -> sp.cari("  ")) == 3);
+
+        MekanikDAO mkDao = new MekanikDAO() {
+            @Override
+            public List<Mekanik> findAll() {
+                List<Mekanik> l = new ArrayList<>();
+                l.add(new Mekanik(1, "Andi", "081111111111", "Mesin"));
+                l.add(new Mekanik(2, "Joko", "082222222222", "Kelistrikan"));
+                return l;
+            }
+        };
+        MekanikService mk = new MekanikService(mkDao);
+        cek("C06 cari mekanik berdasar nama", jumlah(() -> mk.cari("and")) == 1);
+        cek("C07 cari mekanik tidak ketemu", jumlah(() -> mk.cari("zzz")) == 0);
+        cek("C08 kata kunci kosong mengembalikan semua mekanik", jumlah(() -> mk.cari("")) == 2);
+    }
+
+    private static void ujiPanjangInput() {
+        System.out.println("== Panjang input ==");
+        FakeDao.Pelanggans pDao = new FakeDao.Pelanggans();
+        PelangganService ps = new PelangganService(pDao);
+        berhasil("L01 nama pelanggan tepat 100 karakter diterima", () -> ps.tambah(new Pelanggan("a".repeat(100), "", "")));
+        tolak("L02 nama pelanggan 101 karakter", "maksimal 100", () -> ps.tambah(new Pelanggan("a".repeat(101), "", "")));
+        tolak("L03 alamat 256 karakter", "maksimal 255", () -> ps.tambah(new Pelanggan("Budi", "", "a".repeat(256))));
+        tolak("L04 nama dengan spasi ujung dihitung setelah trim", "maksimal 100",
+                () -> ps.tambah(new Pelanggan(" " + "a".repeat(101) + " ", "", "")));
+
+        FakeDao.Kendaraans kDao = new FakeDao.Kendaraans();
+        KendaraanService ks = new KendaraanService(kDao);
+        tolak("L05 nomor polisi 16 karakter", "maksimal 15", () -> ks.tambah(new Kendaraan(1, "B".repeat(16), "Honda", "", 2020)));
+        tolak("L06 merk 51 karakter", "maksimal 50", () -> ks.tambah(new Kendaraan(1, "B 1 A", "h".repeat(51), "", 2020)));
+        tolak("L07 tipe 51 karakter", "maksimal 50", () -> ks.tambah(new Kendaraan(1, "B 1 A", "Honda", "t".repeat(51), 2020)));
+
+        SparepartService sp = new SparepartService(new FakeDao.Spareparts());
+        tolak("L08 kode sparepart 31 karakter", "maksimal 30", () -> sp.tambah(new Sparepart("k".repeat(31), "Oli", 1000, 1)));
+        tolak("L09 nama sparepart 101 karakter", "maksimal 100", () -> sp.tambah(new Sparepart("K1", "n".repeat(101), 1000, 1)));
+
+        MekanikService mk = new MekanikService(new MekanikDAO());
+        tolak("L10 nama mekanik 101 karakter", "maksimal 100", () -> mk.tambah(new Mekanik("m".repeat(101), "", "")));
+        tolak("L11 spesialisasi 101 karakter", "maksimal 100", () -> mk.tambah(new Mekanik("Andi", "", "s".repeat(101))));
+
+        OrderServisService os = ordersService(1);
+        tolak("L12 keluhan 256 karakter ditolak dengan pesan jelas", "Keluhan maksimal 255",
+                () -> os.buatOrder(1, 1, 1, "k".repeat(256), 10000, null));
+    }
+
+    private static void ujiAngkaTidakValid() {
+        System.out.println("== NaN dan tak hingga ==");
+        OrderServisService os = ordersService(1);
+        tolak("N01 biaya jasa NaN", "angka yang valid", () -> os.buatOrder(1, 1, 1, "Mogok", Double.NaN, null));
+        tolak("N02 biaya jasa tak hingga", "angka yang valid",
+                () -> os.buatOrder(1, 1, 1, "Mogok", Double.POSITIVE_INFINITY, null));
+        tolak("N03 pratinjau total dengan NaN", "angka yang valid", () -> os.hitungTotal(Double.NaN, null));
+        SparepartService sp = new SparepartService(new FakeDao.Spareparts());
+        tolak("N04 harga sparepart NaN", "angka yang valid", () -> sp.tambah(new Sparepart("K1", "Oli", Double.NaN, 1)));
+        tolak("N05 harga sparepart tak hingga", "angka yang valid",
+                () -> sp.tambah(new Sparepart("K1", "Oli", Double.POSITIVE_INFINITY, 1)));
+        tolak("N06 harga sparepart negatif tetap ditolak", "tidak boleh negatif", () -> sp.tambah(new Sparepart("K1", "Oli", -1, 1)));
+    }
+
+    private static void ujiKepemilikanKendaraan() {
+        System.out.println("== Kepemilikan kendaraan pada order ==");
+        OrderServisService os = ordersService(2);
+        tolak("K01 kendaraan milik pelanggan lain ditolak", "bukan milik pelanggan",
+                () -> os.buatOrder(1, 1, 1, "Mogok", 50000, null));
+        berhasil("K02 kendaraan milik pelanggan yang sama diterima", () -> os.buatOrder(2, 1, 1, "Mogok", 50000, null));
+        tolak("K03 kendaraan tidak ada", "tidak ditemukan", () -> os.buatOrder(2, 99, 1, "Mogok", 50000, null));
+    }
+
+    private static void ujiCsvRumus() throws Exception {
+        System.out.println("== Ekspor CSV ==");
+        File dir = Files.createTempDirectory("csvrumus").toFile();
+        File csv = new File(dir, "a.csv");
+        List<String[]> baris = new ArrayList<>();
+        baris.add(new String[]{"=HYPERLINK(\"http://x\")", "+1", "-1", "@SUM(A1)", "Biasa", ""});
+        CsvExporter.eksporKe(csv, new String[]{"a", "b", "c", "d", "e", "f"}, baris);
+        String isi = new String(Files.readAllBytes(csv.toPath()), StandardCharsets.UTF_8);
+        String[] garis = isi.split("\r\n");
+        cek("E01 sel berawalan = diberi apostrof", garis[1].startsWith("\"'=HYPERLINK("));
+        cek("E02 sel berawalan + - @ diberi apostrof", garis[1].contains(";'+1;'-1;'@SUM(A1);"));
+        cek("E03 teks biasa tidak berubah", garis[1].endsWith(";Biasa;"));
+        File txt = new File(dir, "a.txt");
+        CsvExporter.eksporKe(txt, new String[]{"a"}, java.util.Collections.singletonList(new String[]{"=1+1"}));
+        String isiTxt = new String(Files.readAllBytes(txt.toPath()), StandardCharsets.UTF_8);
+        cek("E04 berkas txt tidak diubah", isiTxt.contains("\r\n=1+1\r\n"));
+    }
+
+    // ---------- bantu ----------
+
+    /** Layanan order dengan satu kendaraan (id 1) milik pelanggan {@code idPemilik}. */
+    private static OrderServisService ordersService(int idPemilik) {
+        FakeDao.Spareparts spDao = new FakeDao.Spareparts();
+        FakeDao.Kendaraans kDao = new FakeDao.Kendaraans();
+        kDao.insert(new Kendaraan(idPemilik, "BK 1 A", "Honda", "Beat", 2020));
+        return new OrderServisService(new FakeDao.Orders(spDao), new SparepartService(spDao), new KendaraanService(kDao));
+    }
+
+    @FunctionalInterface
+    private interface Aksi {
+        void jalankan() throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface Ambil<T> {
+        T jalankan() throws Exception;
+    }
+
+    private static <T> T ambil(Ambil<T> a) {
+        try {
+            return a.jalankan();
+        } catch (Exception e) {
+            System.out.println("  [!] pengecualian tak terduga: " + e);
+            return null;
+        }
+    }
+
+    private static int jumlah(Ambil<? extends List<?>> a) {
+        List<?> l = ambil(a);
+        return l == null ? -1 : l.size();
+    }
+
+    private static void berhasil(String nama, Aksi aksi) {
+        try {
+            aksi.jalankan();
+            cek(nama, true);
+        } catch (Exception e) {
+            cek(nama + " (pengecualian: " + e.getMessage() + ")", false);
+        }
+    }
+
+    private static void tolak(String nama, String potonganPesan, Aksi aksi) {
+        try {
+            aksi.jalankan();
+            cek(nama + " (seharusnya ditolak)", false);
+        } catch (BusinessException e) {
+            boolean cocok = e.getMessage() != null && e.getMessage().contains(potonganPesan);
+            cek(nama + " -> \"" + e.getMessage() + "\"", cocok);
+        } catch (Exception e) {
+            cek(nama + " (jenis pengecualian salah: " + e + ")", false);
+        }
+    }
+
+    private static void cek(String nama, boolean kondisi) {
+        if (kondisi) {
+            lulus++;
+            System.out.println("  [LULUS] " + nama);
+        } else {
+            gagal++;
+            System.out.println("  [GAGAL] " + nama);
+        }
+    }
+}

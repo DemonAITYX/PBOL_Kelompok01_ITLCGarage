@@ -87,11 +87,15 @@ public class PelangganDAO implements CrudRepository<Pelanggan> {
 
     /** Pencarian nama mengandung kata kunci (tidak peka huruf besar/kecil). */
     public List<Pelanggan> cariByNama(String kataKunci) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM pelanggan WHERE LOWER(nama) LIKE ? ORDER BY nama, id";
+        String sql = "SELECT " + COLUMNS
+                + " FROM pelanggan WHERE LOWER(nama) LIKE ? ESCAPE '\\\\' ORDER BY nama, id";
         List<Pelanggan> result = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, "%" + kataKunci.toLowerCase() + "%");
+            // % dan _ yang diketik pengguna dicari apa adanya, bukan sebagai wildcard
+            String aman = kataKunci.toLowerCase()
+                    .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+            ps.setString(1, "%" + aman + "%");
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     result.add(mapRow(rs));

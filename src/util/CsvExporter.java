@@ -87,6 +87,10 @@ public final class CsvExporter {
             // Berkas txt tidak memakai kutip: tab dan baris baru diganti spasi
             return nilai.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ');
         }
+        // Sel berawalan = + - @ dibaca Excel sebagai rumus; awalan apostrof menjadikannya teks biasa
+        if (!nilai.isEmpty() && "=+-@".indexOf(nilai.charAt(0)) >= 0) {
+            nilai = "'" + nilai;
+        }
         return perluKutip ? "\"" + nilai.replace("\"", "\"\"") + "\"" : nilai;
     }
 }
