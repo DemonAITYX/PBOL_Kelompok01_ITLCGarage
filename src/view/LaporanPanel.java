@@ -16,9 +16,7 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
-import javax.swing.JMenuItem;
 import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
@@ -37,7 +35,7 @@ import java.util.Locale;
 
 /**
  * Layar Laporan &amp; Riwayat. Filter tanggal dan status, tab Riwayat Order (klik ganda untuk rincian,
- * klik kanan untuk memajukan status) dan tab Rekap Mekanik, omzet sesuai filter, serta ekspor
+ * dropdown di bawah tabel untuk mengubah status) dan tab Rekap Mekanik, omzet sesuai filter, serta ekspor
  * tabel yang sedang tampil ke .csv/.txt. Hanya UI; logika ada di LaporanService dan OrderServisService.
  */
 public class LaporanPanel extends JPanel {
@@ -56,6 +54,9 @@ public class LaporanPanel extends JPanel {
     private final JTextField txtSampai = new JTextField(9);
     private final JComboBox<String> cbStatus = new JComboBox<>(PILIHAN_STATUS);
     private final JLabel lblOmzet = new JLabel(" ");
+    private final JComboBox<String> cbUbahStatus = new JComboBox<>();
+    private final JButton btnUbahStatus = UIStyle.tombolUtama("Simpan Status");
+    private final JLabel lblOrderTerpilih = new JLabel(" ");
     private final JTabbedPane tab = new JTabbedPane();
     private final DefaultTableModel modelRiwayat = modelBacaSaja(KOLOM_RIWAYAT);
     private final DefaultTableModel modelRekap = modelBacaSaja(KOLOM_REKAP);
@@ -107,10 +108,29 @@ public class LaporanPanel extends JPanel {
         bawah.setOpaque(false);
         bawah.add(panelEkspor, BorderLayout.WEST);
         bawah.add(lblOmzet, BorderLayout.EAST);
-        add(bawah, BorderLayout.SOUTH);
+
+        JPanel selatan = new JPanel(new BorderLayout(0, 6));
+        selatan.setOpaque(false);
+        selatan.add(buatPanelStatus(), BorderLayout.NORTH);
+        selatan.add(bawah, BorderLayout.SOUTH);
+        add(selatan, BorderLayout.SOUTH);
 
         pasangMouse();
         muatData();
+        perbaruiKontrolStatus();
+    }
+
+    /** Dropdown untuk mengubah status order yang dipilih di tabel Riwayat. */
+    private JPanel buatPanelStatus() {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        panel.setOpaque(false);
+        btnUbahStatus.addActionListener(e -> terapkanStatus());
+        lblOrderTerpilih.setFont(UIStyle.FONT_BOLD);
+        panel.add(new JLabel("Ubah status:"));
+        panel.add(cbUbahStatus);
+        panel.add(btnUbahStatus);
+        panel.add(lblOrderTerpilih);
+        return panel;
     }
 
     private JPanel buatBarFilter() {
@@ -217,11 +237,11 @@ public class LaporanPanel extends JPanel {
     }
 
     private void pasangMouse() {
-        JPopupMenu menu = new JPopupMenu();
-        JMenuItem lanjut = new JMenuItem("Lanjutkan status");
-        lanjut.addActionListener(e -> majukanStatus());
-        menu.add(lanjut);
-
+        tabelRiwayat.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                perbaruiKontrolStatus();
+            }
+        });
         tabelRiwayat.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -230,27 +250,6 @@ public class LaporanPanel extends JPanel {
                     if (baris >= 0) {
                         tampilkanRincian(data.get(baris).getIdOrder());
                     }
-                }
-            }
-
-            @Override
-            public void mousePressed(MouseEvent e) {
-                tampilkanMenu(e);
-            }
-
-            @Override
-            public void mouseReleased(MouseEvent e) {
-                tampilkanMenu(e);
-            }
-
-            private void tampilkanMenu(MouseEvent e) {
-                if (!e.isPopupTrigger()) {
-                    return;
-                }
-                int baris = tabelRiwayat.rowAtPoint(e.getPoint());
-                if (baris >= 0) {
-                    tabelRiwayat.setRowSelectionInterval(baris, baris);
-                    menu.show(tabelRiwayat, e.getX(), e.getY());
                 }
             }
         });
@@ -278,13 +277,45 @@ public class LaporanPanel extends JPanel {
         }
     }
 
-    private void majukanStatus() {
+    /** Mengisi dropdown status sesuai order yang dipilih di tabel Riwayat. */
+    private void perbaruiKontrolStatus() {
         int baris = tabelRiwayat.getSelectedRow();
-        if (baris < 0) {
+        cbUbahStatus.removeAllItems();
+        if (baris < 0 || baris >= data.size()) {
+            lblOrderTerpilih.setText("Pilih order di tabel untuk mengubah statusnya");
+            cbUbahStatus.setEnabled(false);
+            btnUbahStatus.setEnabled(false);
+            return;
+        }
+        LaporanOrder order = data.get(baris);
+        List<String> pilihan = orderService.getStatusTersedia(order.getStatus());
+        for (String status : pilihan) {
+            cbUbahStatus.addItem(status);
+        }
+        cbUbahStatus.setSelectedIndex(0);
+        boolean bisaDiubah = pilihan.size() > 1;
+        cbUbahStatus.setEnabled(bisaDiubah);
+        btnUbahStatus.setEnabled(bisaDiubah);
+        lblOrderTerpilih.setText("Order #" + order.getIdOrder() + (bisaDiubah ? "" : " (sudah selesai)"));
+    }
+
+    private void terapkanStatus() {
+        int baris = tabelRiwayat.getSelectedRow();
+        String baru = (String) cbUbahStatus.getSelectedItem();
+        if (baris < 0 || baru == null) {
+            return;
+        }
+        LaporanOrder order = data.get(baris);
+        if (baru.equals(order.getStatus())) {
+            UIStyle.pesanInfo(this, "Pilih status berikutnya di dropdown terlebih dahulu.");
+            return;
+        }
+        if (!UIStyle.konfirmasi(this, "Ubah status order #" + order.getIdOrder() + " dari "
+                + order.getStatus() + " ke " + baru + "?\nStatus tidak dapat dimundurkan.")) {
             return;
         }
         try {
-            orderService.lanjutkanStatus(data.get(baris).getIdOrder());
+            orderService.ubahStatus(order.getIdOrder(), baru);
             muatData();
         } catch (BusinessException e) {
             UIStyle.pesanPeringatan(this, e.getMessage());
