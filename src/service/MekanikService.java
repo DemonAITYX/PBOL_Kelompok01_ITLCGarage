@@ -8,6 +8,7 @@ import util.Validasi;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Aturan bisnis mekanik: validasi data dan operasi CRUD.
@@ -39,10 +40,10 @@ public class MekanikService {
         if (kataKunci == null || kataKunci.trim().isEmpty()) {
             return semua;
         }
-        String kata = kataKunci.trim().toLowerCase();
+        String kata = kataKunci.trim().toLowerCase(Locale.ROOT);
         List<Mekanik> hasil = new ArrayList<>();
         for (Mekanik m : semua) {
-            if (m.getNama().toLowerCase().contains(kata)) {
+            if (m.getNama().toLowerCase(Locale.ROOT).contains(kata)) {
                 hasil.add(m);
             }
         }

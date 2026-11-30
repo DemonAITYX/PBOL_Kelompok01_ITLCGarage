@@ -74,12 +74,19 @@ public class OrderServisDAO implements CrudRepository<OrderServis> {
         }
     }
 
-    public boolean updateStatus(int id, String status) throws SQLException {
-        String sql = "UPDATE order_servis SET status = ? WHERE id = ?";
+    /**
+     * Mengubah status hanya jika status saat ini masih {@code statusLama}, sehingga dua pengguna yang
+     * mengubah order yang sama tidak saling menimpa (mis. SELESAI kembali menjadi PROSES).
+     *
+     * @return false jika order tidak ada atau statusnya sudah berubah
+     */
+    public boolean updateStatus(int id, String statusLama, String statusBaru) throws SQLException {
+        String sql = "UPDATE order_servis SET status = ? WHERE id = ? AND status = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, status);
+            ps.setString(1, statusBaru);
             ps.setInt(2, id);
+            ps.setString(3, statusLama);
             return ps.executeUpdate() > 0;
         }
     }

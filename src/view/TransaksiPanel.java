@@ -14,6 +14,7 @@ import service.OrderServisService;
 import service.PelangganService;
 import service.SparepartService;
 import util.FormatUtil;
+import util.UIStyle;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
@@ -101,11 +102,16 @@ public class TransaksiPanel extends JPanel {
         this.kendaraanService = kendaraanService;
 
         setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setBackground(UIStyle.BACKGROUND);
+        setBorder(UIStyle.paddingPanel());
         pasangRenderer();
         cbPelanggan.addActionListener(e -> muatKendaraanPelanggan());
         muatDataMaster();
-        add(buatForm(), BorderLayout.NORTH);
+        JPanel atas = new JPanel(new BorderLayout(0, 8));
+        atas.setOpaque(false);
+        atas.add(UIStyle.judul("Order Servis"), BorderLayout.NORTH);
+        atas.add(buatForm(), BorderLayout.CENTER);
+        add(atas, BorderLayout.NORTH);
         add(buatTabel(), BorderLayout.CENTER);
         add(buatFooter(), BorderLayout.SOUTH);
         pasangPopupMenu();
@@ -168,6 +174,7 @@ public class TransaksiPanel extends JPanel {
 
     private JPanel buatForm() {
         JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
         form.setBorder(BorderFactory.createTitledBorder("Data Order"));
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(4, 6, 4, 6);
@@ -202,17 +209,19 @@ public class TransaksiPanel extends JPanel {
 
     private JPanel buatTabel() {
         JPanel panel = new JPanel(new BorderLayout(6, 6));
+        panel.setOpaque(false);
         panel.setBorder(BorderFactory.createTitledBorder("Sparepart Dipakai"));
 
         JPanel atas = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton btnTambah = new JButton("Tambah Sparepart");
+        atas.setOpaque(false);
+        JButton btnTambah = UIStyle.tombolUtama("Tambah Sparepart");
         btnTambah.addActionListener(e -> tambahSparepart());
         atas.add(cbSparepart);
         atas.add(new JLabel("Jumlah"));
         atas.add(spJumlah);
         atas.add(btnTambah);
 
-        tabel.setFillsViewportHeight(true);
+        UIStyle.stylisTabel(tabel);
         panel.add(atas, BorderLayout.NORTH);
         panel.add(new JScrollPane(tabel), BorderLayout.CENTER);
         return panel;
@@ -220,12 +229,15 @@ public class TransaksiPanel extends JPanel {
 
     private JPanel buatFooter() {
         JPanel footer = new JPanel(new BorderLayout());
-        JButton btnSimpan = new JButton("Simpan Order");
+        footer.setOpaque(false);
+        JButton btnSimpan = UIStyle.tombolUtama("Simpan Order");
         btnSimpan.addActionListener(e -> simpan());
-        JButton btnReset = new JButton("Reset");
+        JButton btnReset = UIStyle.tombolSekunder("Reset");
         btnReset.addActionListener(e -> reset());
+        lblTotal.setFont(UIStyle.FONT_TITLE);
 
         JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        kanan.setOpaque(false);
         kanan.add(btnReset);
         kanan.add(btnSimpan);
         footer.add(lblTotal, BorderLayout.WEST);

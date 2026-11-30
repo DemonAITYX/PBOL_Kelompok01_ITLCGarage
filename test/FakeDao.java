@@ -255,12 +255,12 @@ public final class FakeDao {
         }
 
         @Override
-        public boolean updateStatus(int id, String status) {
+        public boolean updateStatus(int id, String statusLama, String statusBaru) {
             OrderServis o = findById(id);
-            if (o == null) {
+            if (o == null || !o.getStatus().equals(statusLama)) {
                 return false;
             }
-            o.setStatus(status);
+            o.setStatus(statusBaru);
             return true;
         }
 

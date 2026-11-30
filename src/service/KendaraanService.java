@@ -8,6 +8,7 @@ import util.Validasi;
 import java.sql.SQLException;
 import java.time.Year;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Aturan bisnis kendaraan: validasi data, nomor polisi unik, dan operasi CRUD.
@@ -111,7 +112,7 @@ public class KendaraanService {
             throw new BusinessException("Tahun harus antara " + TAHUN_MINIMAL + " dan " + tahunIni + ".");
         }
         // Nomor polisi disimpan huruf besar dengan spasi tunggal agar pencarian konsisten
-        k.setNoPolisi(k.getNoPolisi().trim().replaceAll("\\s+", " ").toUpperCase());
+        k.setNoPolisi(k.getNoPolisi().trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT));
         Validasi.maksimalKarakter(k.getNoPolisi(), 15, "Nomor polisi");
         Validasi.maksimalKarakter(k.getMerk(), 50, "Merk kendaraan");
         Validasi.maksimalKarakter(k.getTipe(), 50, "Tipe kendaraan");

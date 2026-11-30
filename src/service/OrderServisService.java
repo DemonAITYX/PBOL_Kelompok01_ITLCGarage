@@ -151,7 +151,10 @@ public class OrderServisService {
                     + " ke " + statusBaru + ".");
         }
         try {
-            orderDAO.updateStatus(id, statusBaru);
+            if (!orderDAO.updateStatus(id, order.getStatus(), statusBaru)) {
+                throw new BusinessException("Status order #" + id
+                        + " sudah diubah pengguna lain. Muat ulang layar lalu coba lagi.");
+            }
         } catch (SQLException e) {
             throw new BusinessException("Gagal mengubah status order.", e);
         }

@@ -8,6 +8,7 @@ import util.Validasi;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Aturan bisnis sparepart: validasi data, deteksi stok menipis,
@@ -43,10 +44,10 @@ public class SparepartService {
         if (kataKunci == null || kataKunci.trim().isEmpty()) {
             return semua;
         }
-        String kata = kataKunci.trim().toLowerCase();
+        String kata = kataKunci.trim().toLowerCase(Locale.ROOT);
         List<Sparepart> hasil = new ArrayList<>();
         for (Sparepart sp : semua) {
-            if (sp.getKode().toLowerCase().contains(kata) || sp.getNama().toLowerCase().contains(kata)) {
+            if (sp.getKode().toLowerCase(Locale.ROOT).contains(kata) || sp.getNama().toLowerCase(Locale.ROOT).contains(kata)) {
                 hasil.add(sp);
             }
         }

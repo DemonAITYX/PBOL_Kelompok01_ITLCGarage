@@ -3,6 +3,7 @@ package service;
 import dao.UserDAO;
 import exception.BusinessException;
 import model.User;
+import util.Validasi;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -44,7 +45,8 @@ public class AuthService {
             currentUser = user;
             return user;
         } catch (SQLException e) {
-            throw new BusinessException("Gagal mengakses database saat login.", e);
+            throw new BusinessException(
+                    "Gagal mengakses database saat login. Pastikan MySQL berjalan dan db.properties sudah benar.", e);
         }
     }
 
@@ -80,6 +82,7 @@ public class AuthService {
         if (isBlank(namaLengkap)) {
             throw new BusinessException("Nama lengkap wajib diisi.");
         }
+        Validasi.maksimalKarakter(namaLengkap, 100, "Nama lengkap");
         if (!User.ROLE_ADMIN.equals(role) && !User.ROLE_KASIR.equals(role)) {
             throw new BusinessException("Role tidak valid.");
         }
@@ -130,6 +133,8 @@ public class AuthService {
         if (isBlank(username) || isBlank(namaLengkap)) {
             throw new BusinessException("Username dan nama lengkap wajib diisi.");
         }
+        Validasi.maksimalKarakter(username, 50, "Username");
+        Validasi.maksimalKarakter(namaLengkap, 100, "Nama lengkap");
         if (isBlank(password) || password.length() < MIN_PASSWORD_LENGTH) {
             throw new BusinessException("Password minimal " + MIN_PASSWORD_LENGTH + " karakter.");
         }

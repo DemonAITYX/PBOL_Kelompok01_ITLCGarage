@@ -5,6 +5,8 @@ import model.Kendaraan;
 import model.Mekanik;
 import model.Pelanggan;
 import model.Sparepart;
+import model.User;
+import service.AuthService;
 import service.KendaraanService;
 import service.MekanikService;
 import service.OrderServisService;
@@ -35,6 +37,10 @@ public class PerbaikanBugTest {
         ujiAngkaTidakValid();
         ujiKepemilikanKendaraan();
         ujiCsvRumus();
+        ujiFormatRupiah();
+        ujiBalapanStatus();
+        ujiAuthTambahan();
+        ujiLocale();
         System.out.println();
         System.out.println("Hasil: " + lulus + " lulus, " + gagal + " gagal");
         System.exit(gagal == 0 ? 0 : 1);
@@ -156,6 +162,81 @@ public class PerbaikanBugTest {
         CsvExporter.eksporKe(txt, new String[]{"a"}, java.util.Collections.singletonList(new String[]{"=1+1"}));
         String isiTxt = new String(Files.readAllBytes(txt.toPath()), StandardCharsets.UTF_8);
         cek("E04 berkas txt tidak diubah", isiTxt.contains("\r\n=1+1\r\n"));
+    }
+
+    private static void ujiFormatRupiah() {
+        System.out.println("== Format rupiah ==");
+        cek("R01 1500,5 dibulatkan ke atas", "Rp 1.501".equals(FormatUtil.formatRupiah(1500.5)));
+        cek("R02 2500,5 dibulatkan ke atas (bukan ke genap)", "Rp 2.501".equals(FormatUtil.formatRupiah(2500.5)));
+        cek("R03 0,5 menjadi Rp 1", "Rp 1".equals(FormatUtil.formatRupiah(0.5)));
+        cek("R04 -0,4 tidak tampil sebagai -Rp 0", "Rp 0".equals(FormatUtil.formatRupiah(-0.4)));
+        cek("R05 negatif biasa tetap bertanda", "-Rp 1.234.567".equals(FormatUtil.formatRupiah(-1234567)));
+        cek("R06 bilangan bulat tidak berubah", "Rp 55.000".equals(FormatUtil.formatRupiah(55000)));
+    }
+
+    private static void ujiBalapanStatus() {
+        System.out.println("== Perubahan status bersamaan ==");
+        FakeDao.Spareparts spDao = new FakeDao.Spareparts();
+        FakeDao.Kendaraans kDao = new FakeDao.Kendaraans();
+        kDao.insert(new Kendaraan(1, "BK 1 A", "Honda", "Beat", 2020));
+        FakeDao.Orders normal = new FakeDao.Orders(spDao);
+        OrderServisService os = new OrderServisService(normal, new SparepartService(spDao), new KendaraanService(kDao));
+        int id = ambil(() -> os.buatOrder(1, 1, 1, "Mogok", 50000, null)).getId();
+        berhasil("S01 ubah status normal BARU -> PROSES", () -> os.ubahStatus(id, "PROSES"));
+
+        // Pengguna lain sudah mengubah status di antara pembacaan dan penulisan: update bersyarat gagal
+        FakeDao.Orders berebut = new FakeDao.Orders(spDao) {
+            @Override
+            public boolean updateStatus(int idOrder, String statusLama, String statusBaru) {
+                return false;
+            }
+        };
+        OrderServisService os2 = new OrderServisService(berebut, new SparepartService(spDao), new KendaraanService(kDao));
+        int id2 = ambil(() -> os2.buatOrder(1, 1, 1, "Rem", 50000, null)).getId();
+        tolak("S02 status yang sudah diubah pengguna lain tidak ditimpa", "sudah diubah pengguna lain",
+                () -> os2.ubahStatus(id2, "PROSES"));
+        tolak("S03 lanjutkanStatus juga ditolak pada kondisi yang sama", "sudah diubah pengguna lain",
+                () -> os2.lanjutkanStatus(id2));
+    }
+
+    private static void ujiAuthTambahan() {
+        System.out.println("== Autentikasi tambahan ==");
+        dao.UserDAO mati = new dao.UserDAO() {
+            @Override
+            public User findByUsername(String username) throws java.sql.SQLException {
+                throw new java.sql.SQLException("Communications link failure");
+            }
+        };
+        tolak("A01 database mati: pesan memberi petunjuk", "db.properties", () -> new AuthService(mati).login("admin", "admin123"));
+
+        FakeDao.Users dao = new FakeDao.Users();
+        dao.data.add(new User(1, "admin", AuthService.hash("admin123"), "Administrator", User.ROLE_ADMIN));
+        AuthService auth = new AuthService(dao);
+        berhasil("A02 login admin", () -> auth.login("admin", "admin123"));
+        tolak("A03 username 51 karakter", "Username maksimal 50",
+                () -> auth.register("u".repeat(51), "abcdef", "Nama", User.ROLE_KASIR));
+        tolak("A04 nama lengkap 101 karakter", "Nama lengkap maksimal 100",
+                () -> auth.register("baru", "abcdef", "n".repeat(101), User.ROLE_KASIR));
+        berhasil("A05 username tepat 50 karakter diterima",
+                () -> auth.register("u".repeat(50), "abcdef", "Nama", User.ROLE_KASIR));
+        tolak("A06 ubah user dengan nama 101 karakter", "Nama lengkap maksimal 100",
+                () -> auth.ubahUser(1, "n".repeat(101), User.ROLE_ADMIN, ""));
+    }
+
+    private static void ujiLocale() {
+        System.out.println("== Locale ==");
+        java.util.Locale semula = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tr-TR"));
+            FakeDao.Kendaraans kDao = new FakeDao.Kendaraans();
+            KendaraanService ks = new KendaraanService(kDao);
+            berhasil("O01 simpan nomor polisi bergaris i pada locale Turki",
+                    () -> ks.tambah(new Kendaraan(1, "bk 12 ai", "Honda", "", 2020)));
+            cek("O02 nomor polisi tetap A-I biasa, bukan huruf Turki",
+                    kDao.data.size() == 1 && "BK 12 AI".equals(kDao.data.get(0).getNoPolisi()));
+        } finally {
+            java.util.Locale.setDefault(semula);
+        }
     }
 
     // ---------- bantu ----------

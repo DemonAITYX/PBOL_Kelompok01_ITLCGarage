@@ -33,6 +33,7 @@ import java.io.File;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Layar Laporan &amp; Riwayat. Filter tanggal dan status, tab Riwayat Order (klik ganda untuk rincian,
@@ -83,14 +84,29 @@ public class LaporanPanel extends JPanel {
 
         UIStyle.stylisTabel(tabelRiwayat);
         UIStyle.stylisTabel(tabelRekap);
+        // Lebar awal per kolom agar tanggal dan nama tidak terpotong (urutan sama dengan KOLOM_RIWAYAT)
+        int[] lebar = {55, 125, 125, 95, 80, 140, 95, 95, 75};
+        for (int i = 0; i < lebar.length; i++) {
+            tabelRiwayat.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
+        }
         tab.addTab("Riwayat Order", new JScrollPane(tabelRiwayat));
         tab.addTab("Rekap per Mekanik", new JScrollPane(tabelRekap));
         add(tab, BorderLayout.CENTER);
 
         lblOmzet.setFont(UIStyle.FONT_BOLD);
-        JPanel bawah = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        // Tombol ekspor di bar bawah agar tidak terpotong pada jendela sempit (bar filter sudah penuh)
+        JButton btnCsv = UIStyle.tombolSekunder("Ekspor CSV");
+        btnCsv.addActionListener(e -> ekspor("csv"));
+        JButton btnTxt = UIStyle.tombolSekunder("Ekspor TXT");
+        btnTxt.addActionListener(e -> ekspor("txt"));
+        JPanel panelEkspor = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        panelEkspor.setOpaque(false);
+        panelEkspor.add(btnCsv);
+        panelEkspor.add(btnTxt);
+        JPanel bawah = new JPanel(new BorderLayout(12, 0));
         bawah.setOpaque(false);
-        bawah.add(lblOmzet);
+        bawah.add(panelEkspor, BorderLayout.WEST);
+        bawah.add(lblOmzet, BorderLayout.EAST);
         add(bawah, BorderLayout.SOUTH);
 
         pasangMouse();
@@ -118,14 +134,8 @@ public class LaporanPanel extends JPanel {
             cbStatus.setSelectedIndex(0);
             muatData();
         });
-        JButton btnCsv = UIStyle.tombolSekunder("Ekspor CSV");
-        btnCsv.addActionListener(e -> ekspor("csv"));
-        JButton btnTxt = UIStyle.tombolSekunder("Ekspor TXT");
-        btnTxt.addActionListener(e -> ekspor("txt"));
         bar.add(btnTerapkan);
         bar.add(btnReset);
-        bar.add(btnCsv);
-        bar.add(btnTxt);
         return bar;
     }
 
@@ -170,18 +180,17 @@ public class LaporanPanel extends JPanel {
 
     private void ekspor(String ekstensi) {
         boolean riwayat = tab.getSelectedIndex() == 0;
-        JTable tabel = riwayat ? tabelRiwayat : tabelRekap;
         DefaultTableModel model = riwayat ? modelRiwayat : modelRekap;
 
         JFileChooser pilih = new JFileChooser();
         pilih.setDialogTitle("Simpan " + (riwayat ? "riwayat order" : "rekap mekanik"));
-        pilih.setFileFilter(new FileNameExtensionFilter(ekstensi.toUpperCase() + " (*." + ekstensi + ")", ekstensi));
+        pilih.setFileFilter(new FileNameExtensionFilter(ekstensi.toUpperCase(Locale.ROOT) + " (*." + ekstensi + ")", ekstensi));
         pilih.setSelectedFile(new File((riwayat ? "riwayat-order." : "rekap-mekanik.") + ekstensi));
         if (pilih.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
         File berkas = pilih.getSelectedFile();
-        if (!berkas.getName().toLowerCase().endsWith("." + ekstensi)) {
+        if (!berkas.getName().toLowerCase(Locale.ROOT).endsWith("." + ekstensi)) {
             berkas = new File(berkas.getParentFile(), berkas.getName() + "." + ekstensi);
         }
         if (berkas.exists() && !UIStyle.konfirmasi(this, berkas.getName() + " sudah ada. Timpa?")) {
