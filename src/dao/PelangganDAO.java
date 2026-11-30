@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Akses data tabel pelanggan via JDBC. Tanpa logika bisnis dan tanpa UI.
@@ -93,7 +94,7 @@ public class PelangganDAO implements CrudRepository<Pelanggan> {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             // % dan _ yang diketik pengguna dicari apa adanya, bukan sebagai wildcard
-            String aman = kataKunci.toLowerCase()
+            String aman = kataKunci.toLowerCase(Locale.ROOT)
                     .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
             ps.setString(1, "%" + aman + "%");
             try (ResultSet rs = ps.executeQuery()) {
