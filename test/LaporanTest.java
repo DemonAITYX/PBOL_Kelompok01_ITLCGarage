@@ -108,7 +108,7 @@ public class LaporanTest {
         File csv = new File(dir, "a.csv");
         CsvExporter.eksporKe(csv, header, baris);
         String isi = new String(Files.readAllBytes(csv.toPath()), StandardCharsets.UTF_8);
-        cek("C01 berisi BOM UTF-8", isi.startsWith("﻿"));
+        cek("C01 berisi BOM UTF-8", isi.startsWith("\uFEFF"));
         cek("C02 header dipisah titik koma", isi.contains("No;Keluhan;Total\r\n"));
         cek("C03 sel berisi titik koma dikutip", isi.contains("#1;\"Rem; blong\";Rp 50.000"));
         cek("C04 kutip digandakan", isi.contains("\"Bunyi \"\"tek\"\"\""));

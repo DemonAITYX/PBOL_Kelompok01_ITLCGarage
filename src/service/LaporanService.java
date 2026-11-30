@@ -9,6 +9,7 @@ import model.RekapMekanik;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Aturan bisnis laporan: validasi filter (rentang tanggal dan status), riwayat order,
@@ -74,7 +75,7 @@ public class LaporanService {
         if (status == null || status.trim().isEmpty() || SEMUA_STATUS.equalsIgnoreCase(status.trim())) {
             return null;
         }
-        String st = status.trim().toUpperCase();
+        String st = status.trim().toUpperCase(Locale.ROOT);
         if (!OrderServis.STATUS_BARU.equals(st) && !OrderServis.STATUS_PROSES.equals(st)
                 && !OrderServis.STATUS_SELESAI.equals(st)) {
             throw new BusinessException("Status tidak valid.");

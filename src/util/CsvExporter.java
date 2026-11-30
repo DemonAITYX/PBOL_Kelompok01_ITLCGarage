@@ -9,6 +9,7 @@ import java.io.Writer;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Mengekspor data tabel ke berkas teks. Ekstensi .csv memakai pemisah titik koma
@@ -33,7 +34,7 @@ public final class CsvExporter {
         if (berkas == null) {
             throw new BusinessException("Berkas tujuan belum dipilih.");
         }
-        String nama = berkas.getName().toLowerCase();
+        String nama = berkas.getName().toLowerCase(Locale.ROOT);
         if (nama.endsWith(".csv")) {
             tulis(berkas, header, baris, PEMISAH_CSV);
         } else if (nama.endsWith(".txt")) {
@@ -53,7 +54,7 @@ public final class CsvExporter {
             throw new BusinessException("Tidak ada data untuk diekspor.");
         }
         try (Writer w = new OutputStreamWriter(new FileOutputStream(berkas), StandardCharsets.UTF_8)) {
-            w.write('﻿');
+            w.write('\uFEFF');
             w.write(gabung(header, pemisah));
             w.write("\r\n");
             for (String[] b : baris) {

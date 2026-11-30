@@ -33,8 +33,9 @@ public final class FormatUtil {
         simbol.setGroupingSeparator('.');
         simbol.setDecimalSeparator(',');
         DecimalFormat df = new DecimalFormat("#,##0", simbol);
-        String hasil = df.format(Math.abs(nilai));
-        return (nilai < 0 ? "-Rp " : "Rp ") + hasil;
+        // Dibulatkan setengah ke atas (1500,5 menjadi 1.501); DecimalFormat bawaan membulatkan ke genap
+        long bulat = Math.round(Math.abs(nilai));
+        return (nilai < 0 && bulat != 0 ? "-Rp " : "Rp ") + df.format(bulat);
     }
 
     /**
