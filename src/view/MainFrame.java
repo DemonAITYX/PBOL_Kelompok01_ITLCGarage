@@ -40,6 +40,8 @@ public class MainFrame extends JFrame {
     public static final String HALAMAN_BERANDA = "Beranda";
     public static final String HALAMAN_PELANGGAN = "Pelanggan";
     public static final String HALAMAN_KENDARAAN = "Kendaraan";
+    public static final String HALAMAN_SPAREPART = "Sparepart";
+    public static final String HALAMAN_MEKANIK = "Mekanik";
     public static final String HALAMAN_ORDER = "Order Servis";
     public static final String HALAMAN_RIWAYAT = "Laporan & Riwayat";
 
@@ -82,6 +84,8 @@ public class MainFrame extends JFrame {
         halaman.put(HALAMAN_BERANDA, DashboardPanel::new);
         halaman.put(HALAMAN_PELANGGAN, PelangganPanel::new);
         halaman.put(HALAMAN_KENDARAAN, KendaraanPanel::new);
+        halaman.put(HALAMAN_SPAREPART, SparepartPanel::new);
+        halaman.put(HALAMAN_MEKANIK, MekanikPanel::new);
         halaman.put(HALAMAN_ORDER, TransaksiPanel::new);
         halaman.put(HALAMAN_RIWAYAT, LaporanPanel::new);
     }
@@ -171,6 +175,8 @@ public class MainFrame extends JFrame {
         JMenu master = new JMenu("Data Master");
         master.add(itemHalaman("Pelanggan", HALAMAN_PELANGGAN));
         master.add(itemHalaman("Kendaraan", HALAMAN_KENDARAAN));
+        master.add(itemHalaman("Sparepart", HALAMAN_SPAREPART));
+        master.add(itemHalaman("Mekanik", HALAMAN_MEKANIK));
 
         JMenu transaksi = new JMenu("Transaksi");
         transaksi.add(itemHalaman("Order Servis", HALAMAN_ORDER));
