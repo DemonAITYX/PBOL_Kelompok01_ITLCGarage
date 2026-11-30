@@ -55,6 +55,7 @@ public class MekanikPanel extends AbstractMasterPanel<Mekanik> {
     protected void isiAreaAtas(JPanel area) {
         JButton btnCari = UIStyle.tombolUtama("Cari");
         btnCari.addActionListener(e -> cari());
+        tfCari.addActionListener(e -> cari());
         area.add(new JLabel("   Cari nama:"));
         area.add(tfCari);
         area.add(btnCari);
@@ -102,7 +103,7 @@ public class MekanikPanel extends AbstractMasterPanel<Mekanik> {
 
     @Override
     protected List<Mekanik> muatData() throws BusinessException {
-        return service.getAll();
+        return service.cari(tfCari.getText());
     }
 
     @Override

@@ -3,8 +3,10 @@ package service;
 import dao.MekanikDAO;
 import exception.BusinessException;
 import model.Mekanik;
+import util.Validasi;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,6 +31,22 @@ public class MekanikService {
         } catch (SQLException e) {
             throw new BusinessException("Gagal memuat data mekanik.", e);
         }
+    }
+
+    /** Pencarian nama (tidak peka huruf besar/kecil); kata kunci kosong mengembalikan semua. */
+    public List<Mekanik> cari(String kataKunci) throws BusinessException {
+        List<Mekanik> semua = getAll();
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return semua;
+        }
+        String kata = kataKunci.trim().toLowerCase();
+        List<Mekanik> hasil = new ArrayList<>();
+        for (Mekanik m : semua) {
+            if (m.getNama().toLowerCase().contains(kata)) {
+                hasil.add(m);
+            }
+        }
+        return hasil;
     }
 
     public Mekanik getById(int id) throws BusinessException {
@@ -85,6 +103,8 @@ public class MekanikService {
         if (!hp.isEmpty() && !hp.matches("\\d{8,15}")) {
             throw new BusinessException("No. HP harus berupa angka 8-15 digit.");
         }
+        Validasi.maksimalKarakter(m.getNama(), 100, "Nama mekanik");
+        Validasi.maksimalKarakter(m.getSpesialisasi(), 100, "Spesialisasi");
         m.setNama(m.getNama().trim());
         m.setNoHp(hp);
         m.setSpesialisasi(m.getSpesialisasi() == null ? "" : m.getSpesialisasi().trim());
