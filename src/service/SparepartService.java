@@ -3,8 +3,10 @@ package service;
 import dao.SparepartDAO;
 import exception.BusinessException;
 import model.Sparepart;
+import util.Validasi;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -33,6 +35,22 @@ public class SparepartService {
         } catch (SQLException e) {
             throw new BusinessException("Gagal memuat data sparepart.", e);
         }
+    }
+
+    /** Pencarian kode atau nama (tidak peka huruf besar/kecil); kata kunci kosong mengembalikan semua. */
+    public List<Sparepart> cari(String kataKunci) throws BusinessException {
+        List<Sparepart> semua = getAll();
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return semua;
+        }
+        String kata = kataKunci.trim().toLowerCase();
+        List<Sparepart> hasil = new ArrayList<>();
+        for (Sparepart sp : semua) {
+            if (sp.getKode().toLowerCase().contains(kata) || sp.getNama().toLowerCase().contains(kata)) {
+                hasil.add(sp);
+            }
+        }
+        return hasil;
     }
 
     public Sparepart getById(int id) throws BusinessException {
@@ -141,9 +159,12 @@ public class SparepartService {
         if (isBlank(sp.getNama())) {
             throw new BusinessException("Nama sparepart wajib diisi.");
         }
+        Validasi.angkaValid(sp.getHarga(), "Harga");
         if (sp.getHarga() < 0) {
             throw new BusinessException("Harga tidak boleh negatif.");
         }
+        Validasi.maksimalKarakter(sp.getKode(), 30, "Kode sparepart");
+        Validasi.maksimalKarakter(sp.getNama(), 100, "Nama sparepart");
         if (sp.getStok() < 0) {
             throw new BusinessException("Stok tidak boleh minus.");
         }
