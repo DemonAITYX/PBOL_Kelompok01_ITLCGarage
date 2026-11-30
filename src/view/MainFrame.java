@@ -41,7 +41,7 @@ public class MainFrame extends JFrame {
     public static final String HALAMAN_PELANGGAN = "Pelanggan";
     public static final String HALAMAN_KENDARAAN = "Kendaraan";
     public static final String HALAMAN_ORDER = "Order Servis";
-    public static final String HALAMAN_RIWAYAT = "Riwayat";
+    public static final String HALAMAN_RIWAYAT = "Laporan & Riwayat";
 
     private final transient AuthService authService = new AuthService();
     private final CardLayout rootLayout = new CardLayout();
@@ -83,7 +83,7 @@ public class MainFrame extends JFrame {
         halaman.put(HALAMAN_PELANGGAN, PelangganPanel::new);
         halaman.put(HALAMAN_KENDARAAN, KendaraanPanel::new);
         halaman.put(HALAMAN_ORDER, TransaksiPanel::new);
-        halaman.put(HALAMAN_RIWAYAT, RiwayatPanel::new);
+        halaman.put(HALAMAN_RIWAYAT, LaporanPanel::new);
     }
 
     private JPanel buatLayarAplikasi() {
@@ -174,7 +174,7 @@ public class MainFrame extends JFrame {
 
         JMenu transaksi = new JMenu("Transaksi");
         transaksi.add(itemHalaman("Order Servis", HALAMAN_ORDER));
-        transaksi.add(itemHalaman("Riwayat Order", HALAMAN_RIWAYAT));
+        transaksi.add(itemHalaman("Laporan & Riwayat", HALAMAN_RIWAYAT));
 
         JMenu akun = new JMenu("Akun");
         JMenuItem miLogout = new JMenuItem("Logout");
