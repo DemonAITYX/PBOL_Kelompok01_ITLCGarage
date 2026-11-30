@@ -162,7 +162,10 @@ public class SkenarioTest {
         Sparepart oli = spDao.tambah(1, "OLI-01", "Oli Mesin", 50000, 10);
         Sparepart kampas = spDao.tambah(2, "KMP-01", "Kampas Rem", 30000, 3);
         FakeDao.Orders orderDao = new FakeDao.Orders(spDao);
-        OrderServisService svc = new OrderServisService(orderDao, new SparepartService(spDao));
+        FakeDao.Kendaraans kendDao = new FakeDao.Kendaraans();
+        kendDao.insert(new Kendaraan(1, "BK 1 A", "Honda", "Beat", 2020));
+        OrderServisService svc = new OrderServisService(orderDao, new SparepartService(spDao),
+                new KendaraanService(kendDao));
 
         tolak("T01 pelanggan belum dipilih", "Pelanggan wajib", () -> svc.buatOrder(0, 1, 1, "Mogok", 50000, null));
         tolak("T02 kendaraan belum dipilih", "Kendaraan wajib", () -> svc.buatOrder(1, 0, 1, "Mogok", 50000, null));

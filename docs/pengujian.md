@@ -47,6 +47,16 @@ Temuan: tidak ada skenario yang menyimpang dari aturan di README pada lapisan se
 - Layar Sparepart dan Mekanik belum ada di `main` saat pengujian ini dibuat. Uji manual stok lewat layar
   Sparepart menunggu PR Vasha di-merge (Gelombang 2).
 
+### Uji regresi bug
+
+Berkas: `test/PerbaikanBugTest.java` (45 skenario, tanpa database). Menjaga agar bug berikut tidak kembali:
+harga sparepart berlipat sepuluh saat diubah, `NaN`/`Infinity`/`5d` lolos sebagai nominal, pencarian
+sparepart dan mekanik yang tidak berfungsi, input lebih panjang dari kolom database yang memunculkan
+pesan menyesatkan, order dengan kendaraan milik pelanggan lain, dan sel CSV berawalan rumus.
+
+Dijalankan dengan cara yang sama seperti `SkenarioTest`, dengan nama kelas `PerbaikanBugTest`.
+Hasil terakhir: **45 lulus, 0 gagal**.
+
 ## 2. Uji manual lewat layar
 
 Belum dijalankan. Persiapan: database dibuat dari `schema.sql` dan `seed.sql`, `db.properties` terisi,
@@ -107,3 +117,14 @@ aplikasi dijalankan sesuai README. Isi kolom Hasil dengan LULUS/GAGAL dan catata
 | M-B01 | Lihat daftar stok menipis di Beranda | Hanya sparepart dengan stok <= 5 | |
 | M-B02 | Buat order yang menurunkan stok ke 5 atau kurang, kembali ke Beranda | Sparepart itu muncul di daftar | |
 | M-B03 | Setelah layar Sparepart ada: restock di atas 5 | Hilang dari daftar menipis | |
+
+### Sparepart dan Mekanik
+
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| M-S01 | Pilih sparepart, tekan Ubah tanpa mengubah isi | Harga di tabel tetap sama (tidak berlipat sepuluh) | |
+| M-S02 | Ketik sebagian kode atau nama di kolom cari Sparepart, tekan Cari atau Enter | Tabel hanya berisi yang cocok | |
+| M-S03 | Pilih sparepart, tekan Restock, isi jumlah, OK | Stok bertambah sesuai jumlah | |
+| M-S04 | Tekan Restock tanpa memilih baris | Muncul pesan untuk memilih sparepart | |
+| M-S05 | Ketik sebagian nama di kolom cari Mekanik, tekan Cari atau Enter | Tabel hanya berisi yang cocok | |
+| M-S06 | Cari pelanggan dengan kata kunci `_` atau `%` | Hanya nama yang benar-benar mengandung karakter itu | |

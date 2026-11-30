@@ -3,6 +3,7 @@ package service;
 import dao.PelangganDAO;
 import exception.BusinessException;
 import model.Pelanggan;
+import util.Validasi;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -98,6 +99,8 @@ public class PelangganService {
         if (!hp.isEmpty() && !hp.matches("\\d{8,15}")) {
             throw new BusinessException("No. HP harus berupa angka 8-15 digit.");
         }
+        Validasi.maksimalKarakter(p.getNama(), 100, "Nama pelanggan");
+        Validasi.maksimalKarakter(p.getAlamat(), 255, "Alamat");
         p.setNama(p.getNama().trim());
         p.setNoHp(hp);
         p.setAlamat(p.getAlamat() == null ? "" : p.getAlamat().trim());

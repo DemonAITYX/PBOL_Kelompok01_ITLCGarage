@@ -3,6 +3,7 @@ package service;
 import dao.KendaraanDAO;
 import exception.BusinessException;
 import model.Kendaraan;
+import util.Validasi;
 
 import java.sql.SQLException;
 import java.time.Year;
@@ -111,6 +112,9 @@ public class KendaraanService {
         }
         // Nomor polisi disimpan huruf besar dengan spasi tunggal agar pencarian konsisten
         k.setNoPolisi(k.getNoPolisi().trim().replaceAll("\\s+", " ").toUpperCase());
+        Validasi.maksimalKarakter(k.getNoPolisi(), 15, "Nomor polisi");
+        Validasi.maksimalKarakter(k.getMerk(), 50, "Merk kendaraan");
+        Validasi.maksimalKarakter(k.getTipe(), 50, "Tipe kendaraan");
         k.setMerk(k.getMerk().trim());
         k.setTipe(k.getTipe() == null ? "" : k.getTipe().trim());
     }

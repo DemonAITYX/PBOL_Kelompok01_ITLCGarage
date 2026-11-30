@@ -67,9 +67,13 @@ public class SparepartPanel extends AbstractMasterPanel<Sparepart> {
     protected void isiAreaAtas(JPanel area) {
         JButton btnCari = UIStyle.tombolUtama("Cari");
         btnCari.addActionListener(e -> cari());
+        tfCari.addActionListener(e -> cari());
+        JButton btnRestock = UIStyle.tombolSekunder("Restock");
+        btnRestock.addActionListener(e -> restock());
         area.add(new JLabel("   Cari kode/nama:"));
         area.add(tfCari);
         area.add(btnCari);
+        area.add(btnRestock);
     }
 
     @Override
@@ -104,7 +108,7 @@ public class SparepartPanel extends AbstractMasterPanel<Sparepart> {
     protected void isiForm(Sparepart sp) {
         tfKode.setText(sp.getKode());
         tfNama.setText(sp.getNama());
-        tfHarga.setText(String.valueOf(sp.getHarga()));
+        tfHarga.setText(FormatUtil.formatInput(sp.getHarga()));
         spStok.setValue(sp.getStok());
     }
 
@@ -118,7 +122,7 @@ public class SparepartPanel extends AbstractMasterPanel<Sparepart> {
 
     @Override
     protected List<Sparepart> muatData() throws BusinessException {
-        return service.getAll();
+        return service.cari(tfCari.getText());
     }
 
     @Override
@@ -161,6 +165,11 @@ public class SparepartPanel extends AbstractMasterPanel<Sparepart> {
                 "Restock: " + terpilih.getNama(), javax.swing.JOptionPane.OK_CANCEL_OPTION);
         if (hasil == javax.swing.JOptionPane.OK_OPTION) {
             try {
+                try {
+                    spJumlahRestock.commitEdit();
+                } catch (java.text.ParseException e) {
+                    throw new BusinessException("Jumlah restock harus berupa angka bulat.", e);
+                }
                 int jumlah = (Integer) spJumlahRestock.getValue();
                 service.tambahStok(terpilih.getId(), jumlah);
                 muatUlang();
