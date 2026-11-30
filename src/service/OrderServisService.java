@@ -3,8 +3,10 @@ package service;
 import dao.OrderServisDAO;
 import exception.BusinessException;
 import model.DetailServis;
+import model.Kendaraan;
 import model.OrderServis;
 import model.Sparepart;
+import util.Validasi;
 
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -22,15 +24,18 @@ public class OrderServisService {
 
     private final OrderServisDAO orderDAO;
     private final SparepartService sparepartService;
+    private final KendaraanService kendaraanService;
 
     public OrderServisService() {
-        this(new OrderServisDAO(), new SparepartService());
+        this(new OrderServisDAO(), new SparepartService(), new KendaraanService());
     }
 
     // Overloading: memudahkan pengujian dengan dependensi pengganti
-    public OrderServisService(OrderServisDAO orderDAO, SparepartService sparepartService) {
+    public OrderServisService(OrderServisDAO orderDAO, SparepartService sparepartService,
+                              KendaraanService kendaraanService) {
         this.orderDAO = orderDAO;
         this.sparepartService = sparepartService;
+        this.kendaraanService = kendaraanService;
     }
 
     /**
@@ -55,8 +60,15 @@ public class OrderServisService {
         if (keluhan == null || keluhan.trim().isEmpty()) {
             throw new BusinessException("Keluhan wajib diisi.");
         }
+        Validasi.angkaValid(biayaJasa, "Biaya jasa");
         if (biayaJasa < 0) {
             throw new BusinessException("Biaya jasa tidak boleh negatif.");
+        }
+        Validasi.maksimalKarakter(keluhan, 255, "Keluhan");
+        Kendaraan kendaraan = kendaraanService.getById(idKendaraan);
+        if (kendaraan.getIdPelanggan() != idPelanggan) {
+            throw new BusinessException(
+                    "Kendaraan " + kendaraan.getNoPolisi() + " bukan milik pelanggan yang dipilih.");
         }
         List<DetailServis> detail = siapkanDetail(permintaan);
         if (detail.isEmpty() && biayaJasa == 0) {
@@ -72,6 +84,11 @@ public class OrderServisService {
             orderDAO.insert(order);
             return order;
         } catch (SQLException e) {
+            // SQLState 23xxx = pelanggaran foreign key/constraint, mis. data induk sudah dihapus
+            if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
+                throw new BusinessException(
+                        "Data pelanggan, kendaraan, atau mekanik tidak ditemukan. Muat ulang layar lalu coba lagi.", e);
+            }
             throw new BusinessException(
                     "Gagal menyimpan order servis. Stok sparepart mungkin berubah, silakan coba lagi.", e);
         }
@@ -79,6 +96,7 @@ public class OrderServisService {
 
     /** Pratinjau total tanpa menyimpan, untuk ditampilkan di form. */
     public double hitungTotal(double biayaJasa, List<DetailServis> detail) throws BusinessException {
+        Validasi.angkaValid(biayaJasa, "Biaya jasa");
         if (biayaJasa < 0) {
             throw new BusinessException("Biaya jasa tidak boleh negatif.");
         }
