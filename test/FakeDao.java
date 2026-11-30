@@ -42,6 +42,31 @@ public final class FakeDao {
             }
             return null;
         }
+
+        @Override
+        public List<User> findAll() {
+            return new ArrayList<>(data);
+        }
+
+        @Override
+        public User findById(int id) {
+            for (User u : data) {
+                if (u.getId() == id) {
+                    return u;
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public boolean update(User user) {
+            return findById(user.getId()) != null;
+        }
+
+        @Override
+        public boolean delete(int id) {
+            return data.removeIf(u -> u.getId() == id);
+        }
     }
 
     public static class Pelanggans extends PelangganDAO {
