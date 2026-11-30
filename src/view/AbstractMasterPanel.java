@@ -91,6 +91,10 @@ public abstract class AbstractMasterPanel<T extends AbstractEntity> extends JPan
 
         tabelModel.setColumnIdentifiers(namaKolom());
         UIStyle.stylisTabel(tabel);
+        String[] kolom = namaKolom();
+        if (kolom.length > 0 && "ID".equals(kolom[0])) {
+            tabel.getColumnModel().getColumn(0).setMaxWidth(60);
+        }
         tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabel.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
