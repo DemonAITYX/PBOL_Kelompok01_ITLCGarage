@@ -1,14 +1,16 @@
 -- Data awal ITLCGarage. Jalankan SETELAH schema.sql:
 -- mysql -u root -p itlc_garage < database/seed.sql
 --
--- Akun admin: username 'admin', password 'admin123' (hash SHA-256).
--- Id pelanggan, kendaraan, dan mekanik dibuat tetap (1 dan 2) agar cocok dengan
--- data sementara di layar Transaksi.
+-- Akun admin: username 'admin', password 'admin123'.
+-- Akun kasir: username 'kasir', password 'kasir123'. Password disimpan sebagai hash SHA-256.
+-- Id pelanggan, kendaraan, mekanik, dan sparepart dibuat tetap agar dokumen pengujian
+-- selalu merujuk ke baris yang sama.
 
 USE itlc_garage;
 
 INSERT INTO users (username, password, nama_lengkap, role) VALUES
-('admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Administrator', 'ADMIN');
+('admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Administrator', 'ADMIN'),
+('kasir', 'f02b7c1e519e4fa436147f7e1399974f9510aa9c8e0cb8be29151eb540f9d214', 'Kasir Bengkel', 'KASIR');
 
 INSERT INTO mekanik (id, nama, no_hp, spesialisasi) VALUES
 (1, 'Andi', '081111111111', 'Mesin'),
