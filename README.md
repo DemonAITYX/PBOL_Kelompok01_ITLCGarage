@@ -38,6 +38,20 @@ erDiagram
         double harga
         int stok
     }
+    PELANGGAN {
+        int id PK
+        string nama
+        string no_hp
+        string alamat
+    }
+    KENDARAAN {
+        int id PK
+        int id_pelanggan FK
+        string no_polisi UK
+        string merk
+        string tipe
+        int tahun
+    }
     MEKANIK {
         int id PK
         string nama
@@ -62,6 +76,7 @@ erDiagram
         int jumlah
         double harga_satuan
     }
+    PELANGGAN ||--o{ KENDARAAN : "memiliki"
     PELANGGAN ||--o{ ORDER_SERVIS : "membuat"
     KENDARAAN ||--o{ ORDER_SERVIS : "diservis"
     MEKANIK ||--o{ ORDER_SERVIS : "menangani"
@@ -69,17 +84,24 @@ erDiagram
     SPAREPART ||--o{ DETAIL_SERVIS : "dipakai pada"
 ```
 
-`PELANGGAN` dan `KENDARAAN` masih dalam pengerjaan, jadi `order_servis` saat ini
-hanya menyimpan id keduanya.
-
 ## Aturan Bisnis
 
 **Autentikasi**
 - Username dan password wajib diisi. Pesan gagal login sengaja sama untuk username salah
   maupun password salah.
 - Password disimpan sebagai hash SHA-256, tidak pernah sebagai teks asli.
-- Hanya pengguna ber-role `ADMIN` yang boleh menambah pengguna. Password minimal 6 karakter.
-  Role yang valid: `ADMIN` dan `KASIR`.
+- Hanya pengguna ber-role `ADMIN` yang boleh menambah, mengubah, dan menghapus pengguna. Password minimal 6 karakter.
+  Role yang valid: `ADMIN` dan `KASIR`. Admin tidak boleh menghapus atau menurunkan role akunnya sendiri.
+- Hak akses menu: `ADMIN` dapat membuka semua menu. `KASIR` tidak dapat membuka Sparepart, Mekanik, dan Kelola User;
+  menu itu disembunyikan dan akses langsung ditolak.
+
+**Pelanggan, Kendaraan, dan Mekanik**
+- Nama pelanggan dan mekanik wajib diisi; kendaraan wajib punya pemilik, nomor polisi, dan merk.
+  No. HP boleh kosong; jika diisi harus 8-15 digit angka.
+- Nomor polisi unik, disimpan huruf besar dengan spasi tunggal. Tahun antara 1980 dan tahun berjalan (boleh kosong).
+- Setiap kendaraan dimiliki satu pelanggan. Order hanya boleh memakai kendaraan milik pelanggan yang dipilih.
+- Teks yang lebih panjang dari kolom database ditolak dengan pesan jelas (mis. keluhan maksimal 255 karakter).
+- Data yang masih dipakai (pelanggan dengan kendaraan atau order, kendaraan atau mekanik pada order) tidak dapat dihapus.
 
 **Sparepart**
 - Kode unik dan wajib diisi, nama wajib diisi, harga dan stok tidak boleh negatif.
@@ -95,7 +117,8 @@ hanya menyimpan id keduanya.
 - **Total biaya = biaya jasa + jumlah (jumlah x harga satuan) seluruh sparepart.**
 - Penyimpanan order, detail, dan pemotongan stok berjalan dalam **satu transaksi database**.
   Jika stok kurang atau ada langkah gagal, semuanya dibatalkan dan stok tidak berubah.
-- Status hanya boleh maju satu tahap: `BARU` -> `PROSES` -> `SELESAI`.
+- Status hanya boleh maju satu tahap: `BARU` -> `PROSES` -> `SELESAI`. Jika dua pengguna mengubah order yang sama
+  bersamaan, perubahan yang kedua ditolak agar status tidak mundur.
 - Menghapus order tidak mengembalikan stok.
 
 **Laporan**
@@ -110,9 +133,12 @@ hanya menyimpan id keduanya.
 
 1. Salin `db.properties.example` menjadi `db.properties`, lalu sesuaikan URL, user, dan password.
 2. Jalankan `database/schema.sql` lalu `database/seed.sql`:
-   `mysql -u root -p < database/schema.sql` dan `mysql -u root -p itlc_garage < database/seed.sql`.
+   Git Bash, cmd, atau Linux/macOS: `mysql -u root -p < database/schema.sql` dan
+   `mysql -u root -p itlc_garage < database/seed.sql`.
+   PowerShell tidak mendukung operator `<`, jadi pakai: `mysql -u root -p -e "source database/schema.sql"` dan
+   `mysql -u root -p itlc_garage -e "source database/seed.sql"`.
    **Peringatan:** `schema.sql` menjalankan `DROP DATABASE IF EXISTS itlc_garage`, sehingga seluruh data lama
-   di database itu terhapus. Akun awal: username `admin`, password `admin123`.
+   di database itu terhapus. Akun awal: `admin` / `admin123` (ADMIN) dan `kasir` / `kasir123` (KASIR).
 3. Letakkan driver MySQL Connector/J di folder `lib/` (tidak ikut di repo).
 
 `db.properties` berisi kredensial lokal dan sudah di-ignore oleh git.
@@ -124,19 +150,21 @@ Dari folder utama proyek (agar `db.properties` terbaca), setelah database siap:
 PowerShell (Windows):
 
 ```
-javac -d out -cp lib/mysql-connector-j-26.10.0.jar (Get-ChildItem -Recurse src -Filter *.java).FullName
+javac -encoding UTF-8 -d out -cp lib/mysql-connector-j-26.10.0.jar (Get-ChildItem -Recurse src -Filter *.java).FullName
 java -cp "out;lib/mysql-connector-j-26.10.0.jar" view.MainFrame
 ```
 
 Git Bash / Linux / macOS (pakai `:` pada classpath di Linux dan macOS):
 
 ```
-javac -d out -cp lib/mysql-connector-j-26.10.0.jar $(find src -name "*.java")
+javac -encoding UTF-8 -d out -cp lib/mysql-connector-j-26.10.0.jar $(find src -name "*.java")
 java -cp "out:lib/mysql-connector-j-26.10.0.jar" view.MainFrame
 ```
 
-Masuk dengan akun admin dari seed.
-Menu tersedia di sidebar dan menu bar: Beranda, Pelanggan, Kendaraan, Order Servis, serta Laporan & Riwayat (filter tanggal dan status, rekap per mekanik, ekspor CSV/TXT).
+Masuk dengan akun dari seed (`admin` atau `kasir`).
+Menu tersedia di sidebar dan menu bar: Beranda, Pelanggan, Kendaraan, Order Servis, serta Laporan & Riwayat
+(filter tanggal dan status, rekap per mekanik, ekspor CSV/TXT). Khusus ADMIN: Sparepart (termasuk restock),
+Mekanik, dan Kelola User.
 
 ## Anggota Tim
 
