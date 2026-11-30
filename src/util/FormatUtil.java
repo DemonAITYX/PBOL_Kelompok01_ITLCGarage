@@ -7,6 +7,8 @@ import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.Locale;
 
 /**
@@ -17,6 +19,10 @@ public final class FormatUtil {
 
     private static final DateTimeFormatter FORMAT_TANGGAL = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FORMAT_TANGGAL_WAKTU = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+    // "uuuu" + STRICT agar tanggal fiktif seperti 31/02/2026 ditolak, bukan dibulatkan
+    private static final DateTimeFormatter FORMAT_TANGGAL_STRICT =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     private FormatUtil() {
     }
@@ -45,6 +51,23 @@ public final class FormatUtil {
             return Double.parseDouble(bersih.replace(',', '.'));
         } catch (NumberFormatException e) {
             throw new BusinessException("Nominal '" + teks.trim() + "' bukan angka yang valid.", e);
+        }
+    }
+
+    /**
+     * Membaca tanggal berformat dd/MM/yyyy dari input pengguna.
+     *
+     * @return tanggal, atau null jika teks kosong (artinya tanpa batas)
+     * @throws BusinessException jika formatnya salah atau tanggalnya tidak ada di kalender
+     */
+    public static LocalDate parseTanggal(String teks) throws BusinessException {
+        if (teks == null || teks.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(teks.trim(), FORMAT_TANGGAL_STRICT);
+        } catch (DateTimeParseException e) {
+            throw new BusinessException("Tanggal '" + teks.trim() + "' tidak valid. Gunakan format dd/MM/yyyy.", e);
         }
     }
 
