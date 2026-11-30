@@ -162,3 +162,10 @@ Dua bug ditemukan pada Bagian C. Keduanya ada di `SparepartPanel`, sudah diperba
   dipakai oleh layar Order Servis maupun Laporan & Riwayat.
 - **Yang belum diuji di Bagian C:** Restock dengan jumlah di luar rentang spinner (0 atau negatif), karena spinner
   membatasi minimum 1 sehingga tidak ada jalur input di layar.
+- **Integrasi ke `main`.** Kedua perbaikan di atas juga masuk ke `main` lewat PR #13 dengan cara yang sedikit berbeda:
+  kolom harga diisi `FormatUtil.formatInput` (angka polos, sehingga harga desimal tidak ikut terbulatkan) dan dialog
+  Restock memakai `commitEdit` pada spinner. Saat PR ini digabung, `SparepartPanel` memakai versi `main`. Commit
+  `db622c5` dan `5c4bfc0` tetap ada di riwayat sebagai catatan temuan dan perbaikan awal.
+- **Kode `main` sudah berubah setelah uji ini.** PR #12 (role KASIR dan layar Kelola User) dan PR #13 (pemeriksaan
+  kepemilikan kendaraan pada order, batas panjang input, penolakan nominal `NaN`) menyentuh alur order. Bagian A dan B
+  belum dijalankan ulang di atas kode tersebut.
