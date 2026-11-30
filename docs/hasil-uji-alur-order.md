@@ -166,6 +166,9 @@ Dua bug ditemukan pada Bagian C. Keduanya ada di `SparepartPanel`, sudah diperba
   kolom harga diisi `FormatUtil.formatInput` (angka polos, sehingga harga desimal tidak ikut terbulatkan) dan dialog
   Restock memakai `commitEdit` pada spinner. Saat PR ini digabung, `SparepartPanel` memakai versi `main`. Commit
   `db622c5` dan `5c4bfc0` tetap ada di riwayat sebagai catatan temuan dan perbaikan awal.
+- **Cara mengubah status sudah berganti.** Skenario UJ-24 sampai UJ-27 memakai menu klik kanan "Lanjutkan status".
+  Setelah uji ini, perubahan status dilakukan lewat dropdown "Ubah status" di bawah tabel Riwayat, dengan dialog
+  konfirmasi. Aturan statusnya tidak berubah, hanya cara memilihnya.
 - **Kode `main` sudah berubah setelah uji ini.** PR #12 (role KASIR dan layar Kelola User) dan PR #13 (pemeriksaan
   kepemilikan kendaraan pada order, batas panjang input, penolakan nominal `NaN`) menyentuh alur order. Bagian A dan B
   belum dijalankan ulang di atas kode tersebut.
