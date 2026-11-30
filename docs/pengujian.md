@@ -49,13 +49,19 @@ Temuan: tidak ada skenario yang menyimpang dari aturan di README pada lapisan se
 
 ### Uji regresi bug
 
-Berkas: `test/PerbaikanBugTest.java` (45 skenario, tanpa database). Menjaga agar bug berikut tidak kembali:
+Berkas: `test/PerbaikanBugTest.java` (62 skenario, tanpa database). Menjaga agar bug berikut tidak kembali:
 harga sparepart berlipat sepuluh saat diubah, `NaN`/`Infinity`/`5d` lolos sebagai nominal, pencarian
 sparepart dan mekanik yang tidak berfungsi, input lebih panjang dari kolom database yang memunculkan
-pesan menyesatkan, order dengan kendaraan milik pelanggan lain, dan sel CSV berawalan rumus.
+pesan menyesatkan, order dengan kendaraan milik pelanggan lain, sel CSV berawalan rumus,
+pembulatan rupiah yang salah (1.500,5 tampil Rp 1.500) dan tampil "-Rp 0", status order yang bisa
+mundur saat dua pengguna mengubah bersamaan, huruf besar-kecil yang bergantung locale (mis. Turki),
+serta pesan login saat database tidak bisa dihubungi.
 
 Dijalankan dengan cara yang sama seperti `SkenarioTest`, dengan nama kelas `PerbaikanBugTest`.
-Hasil terakhir: **45 lulus, 0 gagal**.
+Hasil terakhir: **62 lulus, 0 gagal**.
+
+Seluruh source sekarang hanya berisi karakter ASCII, jadi `javac` berhasil dengan encoding bawaan apa pun
+(sebelumnya gagal di Windows dengan JDK lama karena karakter BOM mentah di `CsvExporter`).
 
 ## 2. Uji manual lewat layar
 
@@ -128,3 +134,14 @@ aplikasi dijalankan sesuai README. Isi kolom Hasil dengan LULUS/GAGAL dan catata
 | M-S04 | Tekan Restock tanpa memilih baris | Muncul pesan untuk memilih sparepart | |
 | M-S05 | Ketik sebagian nama di kolom cari Mekanik, tekan Cari atau Enter | Tabel hanya berisi yang cocok | |
 | M-S06 | Cari pelanggan dengan kata kunci `_` atau `%` | Hanya nama yang benar-benar mengandung karakter itu | |
+
+### Tampilan dan akun
+
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| M-U01 | Perkecil jendela ke ukuran minimum, buka Laporan & Riwayat | Tombol Ekspor CSV dan Ekspor TXT tetap terlihat di bagian bawah | |
+| M-U02 | Buka Laporan & Riwayat dengan beberapa order | Kolom Tanggal dan Pelanggan terbaca penuh, tidak berakhir "..." | |
+| M-U03 | Buka Order Servis | Latar, tombol, dan tabel bertema sama dengan layar lain | |
+| M-U04 | Login `kasir` / `kasir123` | Sidebar tanpa Sparepart, Mekanik, dan Kelola User | |
+| M-U05 | Login `admin` / `admin123` | Semua menu tampil, termasuk Kelola User | |
+| M-U06 | Matikan MySQL lalu coba login | Pesan menyebut MySQL dan db.properties | |
