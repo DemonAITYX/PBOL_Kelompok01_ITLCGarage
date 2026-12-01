@@ -113,8 +113,17 @@ public class LaporanTest {
         File txt = new File(dir, "a.TXT");
         CsvExporter.eksporKe(txt, header, baris);
         String isiTxt = new String(Files.readAllBytes(txt.toPath()), StandardCharsets.UTF_8);
-        cek("C07 txt memakai tab (ekstensi tidak peka huruf besar)", isiTxt.contains("No\tKeluhan\tTotal"));
+        cek("C07 txt berupa tabel sejajar tanpa tab (ekstensi tidak peka huruf besar)",
+                isiTxt.contains("No  Keluhan") && !isiTxt.contains("\t"));
         cek("C08 txt tidak memakai kutip dan baris baru jadi spasi", isiTxt.contains("Baris baru"));
+        cek("C15 txt memuat garis pemisah di bawah header", isiTxt.contains("--  -----------  ---------\r\n"));
+        cek("C16 txt: kolom rupiah rata kanan, teks rata kiri", isiTxt.contains("#1  Rem; blong   Rp 50.000\r\n"));
+        String[] barisTxt = isiTxt.substring(1).split("\r\n");
+        boolean samaPanjang = barisTxt.length == 5;
+        for (String b : barisTxt) {
+            samaPanjang &= b.length() == barisTxt[0].length();
+        }
+        cek("C17 txt: semua baris sama panjang sehingga kolom lurus", samaPanjang);
 
         tolak("C09 ekstensi tidak didukung", "harus .csv atau .txt", () -> CsvExporter.eksporKe(new File(dir, "a.xlsx"), header, baris));
         tolak("C10 data kosong", "Tidak ada data", () -> CsvExporter.eksporKe(new File(dir, "b.csv"), header, new ArrayList<>()));

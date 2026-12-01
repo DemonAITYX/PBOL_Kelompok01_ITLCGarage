@@ -129,7 +129,8 @@ erDiagram
 - Omzet = jumlah `total_biaya` seluruh order yang lolos filter. Untuk omzet yang sudah pasti, pilih status `SELESAI`.
 - Rekap per mekanik: jumlah order dan total pendapatan tiap mekanik, sesuai filter yang sama.
 - Ekspor menulis tabel yang sedang tampil. `.csv` memakai pemisah `;` (cocok untuk Excel berlokal Indonesia),
-  `.txt` memakai tab.
+  `.txt` berupa tabel dengan kolom sejajar (teks rata kiri, angka dan rupiah rata kanan, ada garis di bawah header)
+  yang rapi dibuka di editor teks mana pun. Keduanya ditulis UTF-8 dengan BOM.
 
 ## Konfigurasi Database
 
