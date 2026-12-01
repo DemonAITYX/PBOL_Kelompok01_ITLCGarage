@@ -12,10 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Akses data tabel pelanggan via JDBC. Tanpa logika bisnis dan tanpa UI.
- * Kolom: id, nama, no_hp, alamat.
- */
 public class PelangganDAO implements CrudRepository<Pelanggan> {
 
     private static final String COLUMNS = "id, nama, no_hp, alamat";
@@ -86,7 +82,6 @@ public class PelangganDAO implements CrudRepository<Pelanggan> {
         return result;
     }
 
-    /** Pencarian nama mengandung kata kunci (tidak peka huruf besar/kecil). */
     public List<Pelanggan> cariByNama(String kataKunci) throws SQLException {
         String sql = "SELECT " + COLUMNS
                 + " FROM pelanggan WHERE LOWER(nama) LIKE ? ESCAPE '\\\\' ORDER BY nama, id";

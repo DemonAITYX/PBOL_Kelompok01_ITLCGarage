@@ -18,10 +18,6 @@ import java.awt.Insets;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-/**
- * Layar Login. Memanggil AuthService; pesan kesalahan ditampilkan di dalam form
- * (bukan dialog) agar alurnya ringan. Hanya UI dan event.
- */
 public class LoginPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -33,9 +29,6 @@ public class LoginPanel extends JPanel {
     private final JLabel lblPesan = new JLabel(" ", SwingConstants.CENTER);
     private final JButton btnMasuk = UIStyle.tombolUtama("Masuk");
 
-    /**
-     * @param saatBerhasil dipanggil dengan user yang login (mis. untuk berpindah ke layar utama)
-     */
     public LoginPanel(AuthService authService, Consumer<User> saatBerhasil) {
         this.authService = authService;
         this.saatBerhasil = saatBerhasil;
@@ -88,7 +81,6 @@ public class LoginPanel extends JPanel {
         return kartu;
     }
 
-    /** Dipanggil MainFrame saat layar login ditampilkan lagi (mis. setelah logout). */
     public void reset() {
         tfUsername.setText("");
         pfPassword.setText("");
@@ -113,7 +105,6 @@ public class LoginPanel extends JPanel {
         }
     }
 
-    /** Hanya untuk pengujian: menekan tombol Masuk tanpa interaksi pengguna. */
     void tekanMasuk(String username, String password) {
         tfUsername.setText(username);
         pfPassword.setText(password);

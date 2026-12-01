@@ -10,9 +10,6 @@ import java.time.Year;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Aturan bisnis kendaraan: validasi data, nomor polisi unik, dan operasi CRUD.
- */
 public class KendaraanService {
 
     private static final int TAHUN_MINIMAL = 1980;

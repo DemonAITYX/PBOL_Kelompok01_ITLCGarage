@@ -21,10 +21,6 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Uji regresi untuk bug yang ditemukan saat pemeriksaan menyeluruh, tanpa database.
- * Jalankan seperti SkenarioTest (lihat docs/pengujian.md): java -cp out PerbaikanBugTest
- */
 public class PerbaikanBugTest {
 
     private static int lulus;
@@ -257,7 +253,6 @@ public class PerbaikanBugTest {
 
     // ---------- bantu ----------
 
-    /** Layanan order dengan satu kendaraan (id 1) milik pelanggan {@code idPemilik}. */
     private static OrderServisService ordersService(int idPemilik) {
         FakeDao.Spareparts spDao = new FakeDao.Spareparts();
         FakeDao.Kendaraans kDao = new FakeDao.Kendaraans();

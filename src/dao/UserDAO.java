@@ -11,10 +11,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Akses data tabel users via JDBC. Tidak ada logika bisnis dan tidak ada UI di sini.
- * Kolom: id, username, password, nama_lengkap, role.
- */
 public class UserDAO implements CrudRepository<User> {
 
     private static final String COLUMNS = "id, username, password, nama_lengkap, role";
@@ -87,7 +83,6 @@ public class UserDAO implements CrudRepository<User> {
         return result;
     }
 
-    /** @return user dengan username tsb, atau null jika tidak ada */
     public User findByUsername(String username) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM users WHERE username = ?";
         try (Connection conn = DatabaseConnection.getConnection();

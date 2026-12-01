@@ -1,8 +1,5 @@
 package model;
 
-/**
- * Entity sparepart (suku cadang) beserta harga dan stoknya.
- */
 public class Sparepart extends AbstractEntity {
 
     private String kode;

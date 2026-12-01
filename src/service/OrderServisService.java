@@ -15,11 +15,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Aturan bisnis transaksi servis: validasi order, kalkulasi biaya,
- * pengecekan stok, dan alur status. Penyimpanan + potong stok dilakukan
- * atomik oleh OrderServisDAO.
- */
 public class OrderServisService {
 
     private final OrderServisDAO orderDAO;
@@ -38,13 +33,6 @@ public class OrderServisService {
         this.kendaraanService = kendaraanService;
     }
 
-    /**
-     * Membuat order servis baru. Harga sparepart selalu diambil dari database
-     * (bukan dari input) dan baris dengan sparepart sama digabung jumlahnya.
-     *
-     * @param permintaan sparepart yang dipakai; hanya idSparepart dan jumlah yang dibaca
-     * @return order tersimpan lengkap dengan id, detail, dan total biaya
-     */
     public OrderServis buatOrder(int idPelanggan, int idKendaraan, int idMekanik,
                                  String keluhan, double biayaJasa,
                                  List<DetailServis> permintaan) throws BusinessException {
@@ -94,7 +82,6 @@ public class OrderServisService {
         }
     }
 
-    /** Pratinjau total tanpa menyimpan, untuk ditampilkan di form. */
     public double hitungTotal(double biayaJasa, List<DetailServis> detail) throws BusinessException {
         Validasi.angkaValid(biayaJasa, "Biaya jasa");
         if (biayaJasa < 0) {
@@ -140,7 +127,6 @@ public class OrderServisService {
         }
     }
 
-    /** Mengubah status; hanya boleh maju satu tahap: BARU -> PROSES -> SELESAI. */
     public void ubahStatus(int id, String statusBaru) throws BusinessException {
         if (!statusValid(statusBaru)) {
             throw new BusinessException("Status tidak valid.");
@@ -160,10 +146,6 @@ public class OrderServisService {
         }
     }
 
-    /**
-     * Pilihan untuk dropdown status: status order saat ini (pilihan pertama) dan tahap berikutnya.
-     * Order SELESAI hanya punya satu pilihan karena status tidak dapat dimundurkan atau dilompati.
-     */
     public List<String> getStatusTersedia(String statusSekarang) {
         List<String> hasil = new ArrayList<>();
         hasil.add(statusSekarang);
@@ -174,11 +156,6 @@ public class OrderServisService {
         return hasil;
     }
 
-    /**
-     * Memajukan status satu tahap (BARU -> PROSES -> SELESAI).
-     *
-     * @return status baru
-     */
     public String lanjutkanStatus(int id) throws BusinessException {
         OrderServis order = getById(id);
         String berikutnya = urutanBerikutnya(order.getStatus());
@@ -189,7 +166,6 @@ public class OrderServisService {
         return berikutnya;
     }
 
-    /** Memvalidasi tiap baris, mengisi harga dan nama dari database, dan menggabung baris duplikat. */
     private List<DetailServis> siapkanDetail(List<DetailServis> permintaan) throws BusinessException {
         Map<Integer, DetailServis> hasil = new LinkedHashMap<>();
         if (permintaan != null) {

@@ -14,10 +14,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
 
-/**
- * Tema dan helper tampilan bersama untuk seluruh layar Swing.
- * Kelas utilitas, tidak untuk di-instansiasi.
- */
 public final class UIStyle {
 
     public static final Color PRIMARY = new Color(0x1F2A44);
@@ -30,7 +26,6 @@ public final class UIStyle {
     public static final Color SUCCESS = new Color(0x2E8B57);
     public static final Color BORDER = new Color(0xD5DBE3);
 
-    /** Font fisik lebih akurat ukurannya daripada font logis "SansSerif"; dipakai bila tersedia. */
     private static final String KELUARGA_FONT = pilihKeluargaFont();
 
     public static final Font FONT_BASE = new Font(KELUARGA_FONT, Font.PLAIN, 13);
@@ -52,7 +47,6 @@ public final class UIStyle {
         return Font.SANS_SERIF;
     }
 
-    /** Dipanggil sekali sebelum membuat jendela. Memakai tema lintas-platform agar warna tombol konsisten. */
     public static void terapkanTema() {
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
@@ -112,7 +106,6 @@ public final class UIStyle {
         return BorderFactory.createEmptyBorder(16, 16, 16, 16);
     }
 
-    /** Kartu ringkasan angka untuk dashboard: judul kecil di atas, angka besar di bawah. */
     public static JPanel kartuStatistik(String judulKartu, JLabel nilai, Color aksen) {
         JPanel kartu = new JPanel(new BorderLayout(0, 6));
         kartu.setBackground(SURFACE);
@@ -138,7 +131,6 @@ public final class UIStyle {
         JOptionPane.showMessageDialog(induk, pesan, "Peringatan", JOptionPane.WARNING_MESSAGE);
     }
 
-    /** @return true jika pengguna memilih Ya */
     public static boolean konfirmasi(Component induk, String pesan) {
         return JOptionPane.showConfirmDialog(induk, pesan, "Konfirmasi",
                 JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;

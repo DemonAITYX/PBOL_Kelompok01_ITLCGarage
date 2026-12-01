@@ -8,9 +8,6 @@ import util.Validasi;
 import java.sql.SQLException;
 import java.util.List;
 
-/**
- * Aturan bisnis pelanggan: validasi data dan operasi CRUD.
- */
 public class PelangganService {
 
     private final PelangganDAO pelangganDAO;
@@ -44,7 +41,6 @@ public class PelangganService {
         }
     }
 
-    /** Pencarian nama; kata kunci kosong mengembalikan semua pelanggan. */
     public List<Pelanggan> cari(String kataKunci) throws BusinessException {
         if (kataKunci == null || kataKunci.trim().isEmpty()) {
             return getAll();

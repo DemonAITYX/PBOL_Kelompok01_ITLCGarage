@@ -1,8 +1,5 @@
 package model;
 
-/**
- * Entity mekanik bengkel.
- */
 public class Mekanik extends AbstractEntity {
 
     private String nama;

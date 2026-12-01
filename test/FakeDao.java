@@ -14,10 +14,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * DAO pengganti berbasis memori untuk pengujian service tanpa database.
- * Tiap DAO menimpa method DAO asli, jadi tidak ada koneksi JDBC yang dibuka.
- */
 public final class FakeDao {
 
     private FakeDao() {
@@ -219,7 +215,6 @@ public final class FakeDao {
         }
     }
 
-    /** Meniru perilaku atomik DAO asli: stok dipotong hanya jika semua detail cukup. */
     public static class Orders extends OrderServisDAO {
         public final List<OrderServis> data = new ArrayList<>();
         private final Spareparts spareparts;

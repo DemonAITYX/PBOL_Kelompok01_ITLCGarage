@@ -2,10 +2,6 @@ package model;
 
 import java.util.Objects;
 
-/**
- * Kelas abstrak induk semua entity. Menyimpan identitas (id) dan
- * memaksa subclass mendefinisikan label tampilannya (polymorphism).
- */
 public abstract class AbstractEntity {
 
     private int id;
@@ -26,7 +22,6 @@ public abstract class AbstractEntity {
         this.id = id;
     }
 
-    /** Teks ringkas untuk ditampilkan di UI (combo box, log, dsb). */
     public abstract String getDisplayName();
 
     @Override

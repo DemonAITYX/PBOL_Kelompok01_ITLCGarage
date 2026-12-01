@@ -1,8 +1,5 @@
 package model;
 
-/**
- * Entity pengguna aplikasi (login). Password disimpan sebagai hash.
- */
 public class User extends AbstractEntity {
 
     public static final String ROLE_ADMIN = "ADMIN";

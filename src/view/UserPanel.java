@@ -14,10 +14,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.List;
 
-/**
- * Layar Kelola User (khusus ADMIN): tambah, ubah, dan hapus pengguna.
- * Aturan akses dan validasi ada di AuthService; layar ini hanya UI.
- */
 public class UserPanel extends AbstractMasterPanel<User> {
 
     private static final long serialVersionUID = 1L;

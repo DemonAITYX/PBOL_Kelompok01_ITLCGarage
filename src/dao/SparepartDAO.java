@@ -11,10 +11,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Akses data tabel sparepart via JDBC. Tanpa logika bisnis dan tanpa UI.
- * Kolom: id, kode, nama, harga, stok.
- */
 public class SparepartDAO implements CrudRepository<Sparepart> {
 
     private static final String COLUMNS = "id, kode, nama, harga, stok";
@@ -87,7 +83,6 @@ public class SparepartDAO implements CrudRepository<Sparepart> {
         return result;
     }
 
-    /** @return sparepart dengan kode tsb, atau null jika tidak ada */
     public Sparepart findByKode(String kode) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM sparepart WHERE kode = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -99,7 +94,6 @@ public class SparepartDAO implements CrudRepository<Sparepart> {
         }
     }
 
-    /** @return sparepart dengan stok kurang dari atau sama dengan batas, tersedikit lebih dulu */
     public List<Sparepart> findStokDibawah(int batas) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM sparepart WHERE stok <= ? ORDER BY stok, id";
         List<Sparepart> result = new ArrayList<>();
@@ -115,13 +109,6 @@ public class SparepartDAO implements CrudRepository<Sparepart> {
         return result;
     }
 
-    /**
-     * Mengubah stok secara atomik di sisi database (stok = stok + delta).
-     * Klausa WHERE menjamin stok tidak pernah negatif, bahkan saat ada akses bersamaan.
-     *
-     * @param delta positif untuk menambah, negatif untuk mengurangi
-     * @return false jika id tidak ada atau stok akan menjadi negatif
-     */
     public boolean updateStok(int id, int delta) throws SQLException {
         String sql = "UPDATE sparepart SET stok = stok + ? WHERE id = ? AND stok + ? >= 0";
         try (Connection conn = DatabaseConnection.getConnection();

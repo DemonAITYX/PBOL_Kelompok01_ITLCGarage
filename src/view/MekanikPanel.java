@@ -14,9 +14,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.List;
 
-/**
- * Layar Data Master Mekanik: pencarian nama, tambah, ubah, dan hapus.
- */
 public class MekanikPanel extends AbstractMasterPanel<Mekanik> {
 
     private static final long serialVersionUID = 1L;

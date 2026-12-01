@@ -1,9 +1,5 @@
 package model;
 
-/**
- * Satu baris sparepart yang dipakai dalam sebuah order servis.
- * Harga satuan disalin saat transaksi agar riwayat tidak berubah jika harga master berubah.
- */
 public class DetailServis extends AbstractEntity {
 
     private int idOrder;
@@ -71,7 +67,6 @@ public class DetailServis extends AbstractEntity {
         this.hargaSatuan = hargaSatuan;
     }
 
-    /** Dihitung, bukan disimpan: jumlah x harga satuan. */
     public double getSubtotal() {
         return jumlah * hargaSatuan;
     }

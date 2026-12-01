@@ -11,11 +11,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Akses data tabel detail_servis via JDBC.
- * Kolom: id, id_order, id_sparepart, jumlah, harga_satuan (subtotal dihitung di model).
- * Metode yang menerima Connection dipakai OrderServisDAO agar ikut dalam satu transaksi.
- */
 public class DetailServisDAO implements CrudRepository<DetailServis> {
 
     private static final String SELECT_JOIN =
@@ -29,7 +24,6 @@ public class DetailServisDAO implements CrudRepository<DetailServis> {
         }
     }
 
-    /** Insert memakai koneksi milik pemanggil (tidak ditutup di sini). */
     public void insert(Connection conn, DetailServis detail) throws SQLException {
         String sql = "INSERT INTO detail_servis (id_order, id_sparepart, jumlah, harga_satuan) VALUES (?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -69,7 +63,6 @@ public class DetailServisDAO implements CrudRepository<DetailServis> {
         }
     }
 
-    /** Menghapus semua detail milik satu order, memakai koneksi milik pemanggil. */
     public void deleteByOrder(Connection conn, int idOrder) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement("DELETE FROM detail_servis WHERE id_order = ?")) {
             ps.setInt(1, idOrder);

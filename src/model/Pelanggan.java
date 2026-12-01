@@ -1,8 +1,5 @@
 package model;
 
-/**
- * Entity pelanggan bengkel.
- */
 public class Pelanggan extends AbstractEntity {
 
     private String nama;

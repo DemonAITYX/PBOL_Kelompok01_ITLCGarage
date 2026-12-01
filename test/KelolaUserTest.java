@@ -2,10 +2,6 @@ import exception.BusinessException;
 import model.User;
 import service.AuthService;
 
-/**
- * Pengujian aturan akses ADMIN dan KASIR untuk kelola user, tanpa database.
- * Jalankan seperti SkenarioTest (lihat docs/pengujian.md): java -cp out KelolaUserTest
- */
 public class KelolaUserTest {
 
     private static int lulus;

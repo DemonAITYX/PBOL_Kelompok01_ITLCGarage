@@ -8,12 +8,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * Pembuat koneksi JDBC tunggal untuk seluruh DAO.
- * Membaca konfigurasi dari file db.properties di folder kerja aplikasi
- * (salin dari db.properties.example dan isi sesuai lingkungan lokal).
- * Kelas utilitas, tidak untuk di-instansiasi.
- */
 public final class DatabaseConnection {
 
     private static final String NAMA_FILE_KONFIG = "db.properties";
@@ -24,12 +18,6 @@ public final class DatabaseConnection {
     private DatabaseConnection() {
     }
 
-    /**
-     * Membuka koneksi baru. Pemanggil bertanggung jawab menutupnya
-     * (gunakan try-with-resources).
-     *
-     * @throws SQLException jika konfigurasi tidak ada atau database tidak bisa dihubungi
-     */
     public static Connection getConnection() throws SQLException {
         Properties cfg = muatKonfigurasi();
         String url = cfg.getProperty(KEY_URL);
