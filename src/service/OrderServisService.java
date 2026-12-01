@@ -25,7 +25,6 @@ public class OrderServisService {
         this(new OrderServisDAO(), new SparepartService(), new KendaraanService());
     }
 
-    // Overloading: memudahkan pengujian dengan dependensi pengganti
     public OrderServisService(OrderServisDAO orderDAO, SparepartService sparepartService,
                               KendaraanService kendaraanService) {
         this.orderDAO = orderDAO;
@@ -72,7 +71,6 @@ public class OrderServisService {
             orderDAO.insert(order);
             return order;
         } catch (SQLException e) {
-            // SQLState 23xxx = pelanggaran foreign key/constraint, mis. data induk sudah dihapus
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
                 throw new BusinessException(
                         "Data pelanggan, kendaraan, atau mekanik tidak ditemukan. Muat ulang layar lalu coba lagi.", e);
@@ -183,7 +181,6 @@ public class OrderServisService {
                 }
             }
         }
-        // Cek stok setelah digabung, sebelum menyentuh database transaksi
         for (DetailServis d : hasil.values()) {
             Sparepart sp = sparepartService.getById(d.getIdSparepart());
             if (sp.getStok() < d.getJumlah()) {

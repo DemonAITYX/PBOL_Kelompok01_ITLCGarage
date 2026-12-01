@@ -24,7 +24,6 @@ public class OrderServis extends AbstractEntity {
         this(0, 0, 0, 0, LocalDateTime.now(), "", 0, 0, STATUS_BARU);
     }
 
-    // Overloading: order baru (belum punya id, status BARU, tanggal sekarang)
     public OrderServis(int idPelanggan, int idKendaraan, int idMekanik, String keluhan, double biayaJasa) {
         this(0, idPelanggan, idKendaraan, idMekanik, LocalDateTime.now(), keluhan, biayaJasa, 0, STATUS_BARU);
     }

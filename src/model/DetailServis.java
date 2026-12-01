@@ -12,7 +12,6 @@ public class DetailServis extends AbstractEntity {
         this(0, 0, 0, "", 0, 0);
     }
 
-    // Overloading: baris baru yang belum terikat ke order
     public DetailServis(int idSparepart, String namaSparepart, int jumlah, double hargaSatuan) {
         this(0, 0, idSparepart, namaSparepart, jumlah, hargaSatuan);
     }
