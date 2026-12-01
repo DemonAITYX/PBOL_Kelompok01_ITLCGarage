@@ -8,7 +8,6 @@ public class BusinessException extends Exception {
         super(message);
     }
 
-    // Overloading: membungkus penyebab asli (mis. SQLException dari DAO)
     public BusinessException(String message, Throwable cause) {
         super(message, cause);
     }

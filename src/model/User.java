@@ -14,7 +14,6 @@ public class User extends AbstractEntity {
         this(0, "", "", "", ROLE_KASIR);
     }
 
-    // Overloading: untuk data baru (belum punya id)
     public User(String username, String passwordHash, String namaLengkap, String role) {
         this(0, username, passwordHash, namaLengkap, role);
     }
