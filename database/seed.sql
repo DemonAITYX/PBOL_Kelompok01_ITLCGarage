@@ -5,6 +5,8 @@
 -- Akun kasir: username 'kasir', password 'kasir123'. Password disimpan sebagai hash SHA-256.
 -- Id pelanggan, kendaraan, mekanik, dan sparepart dibuat tetap agar dokumen pengujian
 -- selalu merujuk ke baris yang sama.
+-- Hanya SP-003 (stok 4) yang menipis; sparepart SP-004 sampai SP-013 sengaja berstok di atas 5
+-- agar skenario stok menipis di docs/uji-gelombang-2.md tetap berlaku.
 
 USE itlc_garage;
 
@@ -14,11 +16,21 @@ INSERT INTO users (username, password, nama_lengkap, role) VALUES
 
 INSERT INTO mekanik (id, nama, no_hp, spesialisasi) VALUES
 (1, 'Andi', '081111111111', 'Mesin'),
-(2, 'Joko', '082222222222', 'Kelistrikan');
+(2, 'Joko', '082222222222', 'Kelistrikan'),
+(3, 'Rudi Hartono', '085311110003', 'Rem dan Suspensi'),
+(4, 'Fajar Nugroho', '085311110004', 'Servis Berkala'),
+(5, 'Bambang Susilo', '085311110005', 'Transmisi dan Rantai'),
+(6, 'Agus Salim', '085311110006', 'Kelistrikan dan Aki'),
+(7, 'Dimas Saputra', '085311110007', 'Karburator dan Injeksi');
 
 INSERT INTO pelanggan (id, nama, no_hp, alamat) VALUES
 (1, 'Budi Santoso', '083333333333', 'Jl. Merdeka No. 1'),
-(2, 'Siti Rahma', '084444444444', 'Jl. Sudirman No. 2');
+(2, 'Siti Rahma', '084444444444', 'Jl. Sudirman No. 2'),
+(3, 'Ahmad Fauzi', '085211110003', 'Jl. Gatot Subroto No. 12, Medan'),
+(4, 'Dewi Lestari', '085211110004', 'Jl. Setia Budi No. 45, Medan'),
+(5, 'Rizky Pratama', '085211110005', 'Jl. Sisingamangaraja No. 8, Medan'),
+(6, 'Putri Ayu Handayani', '085211110006', 'Jl. Pancing No. 21, Medan'),
+(7, 'Hendra Siregar', '085211110007', 'Jl. Karya Wisata No. 3, Medan');
 
 INSERT INTO kendaraan (id, id_pelanggan, no_polisi, merk, tipe, tahun) VALUES
 (1, 1, 'BK 1234 AB', 'Honda', 'Beat', 2020),
@@ -27,4 +39,14 @@ INSERT INTO kendaraan (id, id_pelanggan, no_polisi, merk, tipe, tahun) VALUES
 INSERT INTO sparepart (id, kode, nama, harga, stok) VALUES
 (1, 'SP-001', 'Oli Mesin 1L', 55000, 20),
 (2, 'SP-002', 'Kampas Rem Depan', 85000, 10),
-(3, 'SP-003', 'Busi', 25000, 4);
+(3, 'SP-003', 'Busi', 25000, 4),
+(4, 'SP-004', 'Filter Udara', 35000, 15),
+(5, 'SP-005', 'Kampas Rem Belakang', 65000, 12),
+(6, 'SP-006', 'Rantai Motor', 135000, 8),
+(7, 'SP-007', 'Gear Set', 185000, 7),
+(8, 'SP-008', 'Aki Motor 12V 5Ah', 275000, 9),
+(9, 'SP-009', 'Ban Luar Belakang', 215000, 10),
+(10, 'SP-010', 'Lampu Depan LED', 95000, 14),
+(11, 'SP-011', 'Kabel Gas', 28000, 18),
+(12, 'SP-012', 'Oli Gardan 80ml', 18000, 30),
+(13, 'SP-013', 'Busi Iridium', 85000, 11);
