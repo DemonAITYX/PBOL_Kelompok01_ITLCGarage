@@ -128,6 +128,22 @@ public class LaporanTest {
         cek("C17 txt: semua baris sama panjang sehingga kolom lurus", samaPanjang);
         cek("C19 txt tidak memakai baris petunjuk pemisah", !isiTxt.contains("sep="));
 
+        String[] headerTgl = {"Tanggal", "Keluhan"};
+        List<String[]> barisTgl = new ArrayList<>();
+        barisTgl.add(new String[]{"01/12/2026 08:37", "rem"});
+        barisTgl.add(new String[]{"05/12/2026", "01/12 cek"});
+        File csvTgl = new File(dir, "tgl.csv");
+        CsvExporter.eksporKe(csvTgl, headerTgl, barisTgl);
+        String isiTgl = new String(Files.readAllBytes(csvTgl.toPath()), StandardCharsets.UTF_8);
+        cek("C20 csv: tanggal dan jam ditulis sebagai teks agar Excel tidak mengubahnya",
+                isiTgl.contains("\"=\"\"01/12/2026 08:37\"\"\";rem"));
+        cek("C21 csv: tanggal tanpa jam juga ditulis sebagai teks", isiTgl.contains("\"=\"\"05/12/2026\"\"\";"));
+        cek("C22 csv: teks lain yang hanya mirip tanggal tidak diubah", isiTgl.contains(";01/12 cek"));
+        File txtTgl = new File(dir, "tgl.txt");
+        CsvExporter.eksporKe(txtTgl, headerTgl, barisTgl);
+        String isiTxtTgl = new String(Files.readAllBytes(txtTgl.toPath()), StandardCharsets.UTF_8);
+        cek("C23 txt: tanggal ditulis apa adanya", isiTxtTgl.contains("01/12/2026 08:37") && !isiTxtTgl.contains("="));
+
         tolak("C09 ekstensi tidak didukung", "harus .csv atau .txt", () -> CsvExporter.eksporKe(new File(dir, "a.xlsx"), header, baris));
         tolak("C10 data kosong", "Tidak ada data", () -> CsvExporter.eksporKe(new File(dir, "b.csv"), header, new ArrayList<>()));
         tolak("C11 header kosong", "Header", () -> CsvExporter.eksporKe(new File(dir, "b.csv"), new String[0], baris));

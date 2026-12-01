@@ -18,6 +18,7 @@ public final class CsvExporter {
     private static final char PEMISAH_TXT = '\t';
     private static final String JARAK = "  ";
     private static final Pattern ANGKA = Pattern.compile("-?(Rp )?[0-9][0-9.,]*");
+    private static final Pattern TANGGAL = Pattern.compile("[0-9]{2}/[0-9]{2}/[0-9]{4}( [0-9]{2}:[0-9]{2})?");
 
     private CsvExporter() {
     }
@@ -155,6 +156,9 @@ public final class CsvExporter {
                 || nilai.indexOf('\n') >= 0 || nilai.indexOf('\r') >= 0;
         if (pemisah == PEMISAH_TXT) {
             return nilai.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ');
+        }
+        if (TANGGAL.matcher(nilai).matches()) {
+            return "\"=\"\"" + nilai + "\"\"\"";
         }
         if (!nilai.isEmpty() && "=+-@".indexOf(nilai.charAt(0)) >= 0) {
             nilai = "'" + nilai;
