@@ -19,11 +19,6 @@ import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.util.List;
 
-/**
- * Beranda: ringkasan jumlah order per status, pendapatan dari order selesai,
- * jumlah pelanggan, dan daftar sparepart yang stoknya menipis. Hanya menampilkan data
- * dari service.
- */
 public class DashboardPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -96,7 +91,6 @@ public class DashboardPanel extends JPanel {
         muatData();
     }
 
-    /** Memuat ulang seluruh angka dari service. */
     public final void muatData() {
         lblPesan.setText(" ");
         try {
@@ -131,7 +125,6 @@ public class DashboardPanel extends JPanel {
         }
     }
 
-    /** Hanya untuk pengujian. */
     String teksPendapatan() {
         return lblPendapatan.getText();
     }

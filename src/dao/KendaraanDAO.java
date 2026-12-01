@@ -11,10 +11,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Akses data tabel kendaraan via JDBC. Tanpa logika bisnis dan tanpa UI.
- * Kolom: id, id_pelanggan, no_polisi, merk, tipe, tahun. Nama pemilik diambil lewat JOIN.
- */
 public class KendaraanDAO implements CrudRepository<Kendaraan> {
 
     private static final String SELECT_JOIN =
@@ -95,7 +91,6 @@ public class KendaraanDAO implements CrudRepository<Kendaraan> {
         return result;
     }
 
-    /** @return kendaraan dengan nomor polisi tsb, atau null jika tidak ada */
     public Kendaraan findByNoPolisi(String noPolisi) throws SQLException {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(SELECT_JOIN + "WHERE k.no_polisi = ?")) {

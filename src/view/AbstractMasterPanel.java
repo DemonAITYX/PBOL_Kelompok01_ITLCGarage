@@ -20,16 +20,6 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Kerangka layar Data Master (tabel + form + tombol CRUD). Kelas abstrak: subclass hanya
- * mendefinisikan kolom, isi form, dan operasi service-nya (polymorphism / template method).
- * Hanya UI dan event; tidak ada SQL.
- *
- * <p>Subclass WAJIB memanggil {@link #bangun()} di akhir konstruktornya, setelah semua
- * field komponen form dibuat.
- *
- * @param <T> tipe entity yang ditampilkan
- */
 public abstract class AbstractMasterPanel<T extends AbstractEntity> extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -59,7 +49,6 @@ public abstract class AbstractMasterPanel<T extends AbstractEntity> extends JPan
 
     protected abstract Object[] barisUntuk(T item);
 
-    /** Form input yang dibuat subclass. */
     protected abstract JPanel buatForm();
 
     protected abstract void isiForm(T item);
@@ -74,16 +63,13 @@ public abstract class AbstractMasterPanel<T extends AbstractEntity> extends JPan
 
     protected abstract void hapusItem(T terpilih) throws BusinessException;
 
-    /** Teks konfirmasi sebelum menghapus. */
     protected abstract String pesanHapus(T terpilih);
 
-    /** Komponen tambahan di bagian atas (mis. kolom pencarian). Opsional. */
     protected void isiAreaAtas(JPanel area) {
     }
 
     // ----- Kerangka -----
 
-    /** Menyusun layout dan memuat data awal. Dipanggil subclass di akhir konstruktor. */
     protected final void bangun() {
         setLayout(new BorderLayout(12, 12));
         setBackground(UIStyle.BACKGROUND);
@@ -143,7 +129,6 @@ public abstract class AbstractMasterPanel<T extends AbstractEntity> extends JPan
         muatUlang();
     }
 
-    /** Memuat ulang tabel dari service. */
     public final void muatUlang() {
         try {
             tampilkan(muatData());
@@ -152,7 +137,6 @@ public abstract class AbstractMasterPanel<T extends AbstractEntity> extends JPan
         }
     }
 
-    /** Mengisi tabel dengan daftar tertentu (mis. hasil pencarian). */
     protected final void tampilkan(List<T> daftar) {
         data.clear();
         data.addAll(daftar);
@@ -215,7 +199,6 @@ public abstract class AbstractMasterPanel<T extends AbstractEntity> extends JPan
         }
     }
 
-    /** Klik kanan pada baris menampilkan menu Ubah/Hapus (JPopupMenu + MouseAdapter). */
     private void pasangMouse() {
         JPopupMenu menu = new JPopupMenu();
         JMenuItem miUbah = new JMenuItem("Ubah");

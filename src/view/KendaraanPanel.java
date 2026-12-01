@@ -19,9 +19,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.List;
 
-/**
- * Layar Data Master Kendaraan: tiap kendaraan dimiliki satu pelanggan.
- */
 public class KendaraanPanel extends AbstractMasterPanel<Kendaraan> {
 
     private static final long serialVersionUID = 1L;

@@ -1,8 +1,5 @@
 package model;
 
-/**
- * Entity kendaraan (motor) milik seorang pelanggan.
- */
 public class Kendaraan extends AbstractEntity {
 
     private int idPelanggan;

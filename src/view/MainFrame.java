@@ -28,10 +28,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/**
- * Jendela utama. Dua tingkat CardLayout: kartu "login" dan kartu "aplikasi"
- * (sidebar + konten). Halaman konten dibuat ulang setiap dibuka agar datanya selalu segar.
- */
 public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
@@ -48,7 +44,6 @@ public class MainFrame extends JFrame {
     public static final String HALAMAN_RIWAYAT = "Laporan & Riwayat";
     public static final String HALAMAN_USER = "Kelola User";
 
-    /** Halaman yang hanya boleh dibuka ADMIN. */
     private static final Set<String> HALAMAN_ADMIN =
             Set.of(HALAMAN_SPAREPART, HALAMAN_MEKANIK, HALAMAN_USER);
 
@@ -151,7 +146,6 @@ public class MainFrame extends JFrame {
         return sidebar;
     }
 
-    /** Tombol navigasi dengan efek hover lewat MouseAdapter. */
     private JButton buatTombolNav(String nama) {
         JButton tombol = new JButton(nama);
         tombol.setFont(UIStyle.FONT_BOLD);
@@ -224,7 +218,6 @@ public class MainFrame extends JFrame {
         return item;
     }
 
-    /** Membuka halaman dengan instansi baru agar data selalu terbaru. */
     public void tampilkan(String kunci) {
         Supplier<JPanel> pembuat = halaman.get(kunci);
         if (pembuat == null) {

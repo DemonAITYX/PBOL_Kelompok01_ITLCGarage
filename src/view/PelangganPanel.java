@@ -14,9 +14,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.List;
 
-/**
- * Layar Data Master Pelanggan: pencarian nama, tambah, ubah, dan hapus.
- */
 public class PelangganPanel extends AbstractMasterPanel<Pelanggan> {
 
     private static final long serialVersionUID = 1L;
