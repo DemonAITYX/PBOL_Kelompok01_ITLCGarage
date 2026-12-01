@@ -17,10 +17,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.List;
 
-/**
- * Layar Data Master Sparepart: pencarian kode/nama, tambah, ubah, hapus, dan restock.
- * Harga dapat berupa rupiah format (mis. "50000" atau "Rp 50.000").
- */
 public class SparepartPanel extends AbstractMasterPanel<Sparepart> {
 
     private static final long serialVersionUID = 1L;

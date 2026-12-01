@@ -11,10 +11,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Akses data tabel mekanik via JDBC. Tanpa logika bisnis dan tanpa UI.
- * Kolom: id, nama, no_hp, spesialisasi.
- */
 public class MekanikDAO implements CrudRepository<Mekanik> {
 
     private static final String COLUMNS = "id, nama, no_hp, spesialisasi";

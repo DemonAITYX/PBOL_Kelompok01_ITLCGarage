@@ -10,13 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Aturan bisnis sparepart: validasi data, deteksi stok menipis,
- * serta penambahan dan pengurangan stok (stok tidak boleh minus).
- */
 public class SparepartService {
 
-    /** Sparepart dianggap menipis jika stok kurang dari atau sama dengan nilai ini. */
     public static final int BATAS_STOK_MENIPIS = 5;
 
     private final SparepartDAO sparepartDAO;
@@ -38,7 +33,6 @@ public class SparepartService {
         }
     }
 
-    /** Pencarian kode atau nama (tidak peka huruf besar/kecil); kata kunci kosong mengembalikan semua. */
     public List<Sparepart> cari(String kataKunci) throws BusinessException {
         List<Sparepart> semua = getAll();
         if (kataKunci == null || kataKunci.trim().isEmpty()) {
@@ -104,7 +98,6 @@ public class SparepartService {
         }
     }
 
-    /** Menambah stok (restock). */
     public void tambahStok(int id, int jumlah) throws BusinessException {
         if (jumlah <= 0) {
             throw new BusinessException("Jumlah tambah stok harus lebih dari 0.");
@@ -112,7 +105,6 @@ public class SparepartService {
         ubahStok(id, jumlah);
     }
 
-    /** Mengurangi stok (mis. dipakai transaksi). Ditolak jika stok tidak cukup. */
     public void kurangiStok(int id, int jumlah) throws BusinessException {
         if (jumlah <= 0) {
             throw new BusinessException("Jumlah pengurangan stok harus lebih dari 0.");
@@ -120,7 +112,6 @@ public class SparepartService {
         ubahStok(id, -jumlah);
     }
 
-    /** @return daftar sparepart yang stoknya menipis (&lt;= BATAS_STOK_MENIPIS) */
     public List<Sparepart> getStokMenipis() throws BusinessException {
         try {
             return sparepartDAO.findStokDibawah(BATAS_STOK_MENIPIS);

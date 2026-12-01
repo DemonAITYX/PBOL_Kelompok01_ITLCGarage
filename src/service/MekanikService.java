@@ -10,9 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Aturan bisnis mekanik: validasi data dan operasi CRUD.
- */
 public class MekanikService {
 
     private final MekanikDAO mekanikDAO;
@@ -34,7 +31,6 @@ public class MekanikService {
         }
     }
 
-    /** Pencarian nama (tidak peka huruf besar/kecil); kata kunci kosong mengembalikan semua. */
     public List<Mekanik> cari(String kataKunci) throws BusinessException {
         List<Mekanik> semua = getAll();
         if (kataKunci == null || kataKunci.trim().isEmpty()) {
