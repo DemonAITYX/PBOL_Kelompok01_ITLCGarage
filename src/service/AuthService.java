@@ -11,10 +11,6 @@ import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 import java.util.List;
 
-/**
- * Aturan bisnis autentikasi: validasi input, verifikasi password (SHA-256),
- * dan penyimpanan sesi pengguna yang sedang login.
- */
 public class AuthService {
 
     private static final int MIN_PASSWORD_LENGTH = 6;
@@ -31,7 +27,6 @@ public class AuthService {
         this.userDAO = userDAO;
     }
 
-    /** Login; mengembalikan user dan menyimpannya sebagai sesi aktif. */
     public User login(String username, String password) throws BusinessException {
         if (isBlank(username) || isBlank(password)) {
             throw new BusinessException("Username dan password wajib diisi.");
@@ -62,7 +57,6 @@ public class AuthService {
         return currentUser != null;
     }
 
-    /** Daftar seluruh pengguna (hanya ADMIN yang boleh). */
     public List<User> getAllUsers() throws BusinessException {
         pastikanAdmin("melihat daftar pengguna");
         try {
@@ -72,10 +66,6 @@ public class AuthService {
         }
     }
 
-    /**
-     * Mengubah nama, role, dan (opsional) password pengguna. Password baru kosong berarti
-     * password lama dipertahankan. Admin tidak boleh menurunkan role akunnya sendiri.
-     */
     public void ubahUser(int id, String namaLengkap, String role, String passwordBaru)
             throws BusinessException {
         pastikanAdmin("mengubah pengguna");
@@ -109,7 +99,6 @@ public class AuthService {
         }
     }
 
-    /** Menghapus pengguna. Akun yang sedang dipakai tidak boleh dihapus. */
     public void hapusUser(int id) throws BusinessException {
         pastikanAdmin("menghapus pengguna");
         if (id == currentUser.getId()) {
@@ -124,7 +113,6 @@ public class AuthService {
         }
     }
 
-    /** Mendaftarkan user baru (hanya ADMIN yang boleh). */
     public User register(String username, String password, String namaLengkap, String role)
             throws BusinessException {
         if (currentUser == null || !currentUser.isAdmin()) {
@@ -153,7 +141,6 @@ public class AuthService {
         }
     }
 
-    /** SHA-256 heksadesimal. Gunakan juga untuk membuat hash di seed.sql. */
     public static String hash(String plain) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
