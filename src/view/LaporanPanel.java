@@ -63,7 +63,6 @@ public class LaporanPanel extends JPanel {
         this(new LaporanService(), new OrderServisService());
     }
 
-    // Overloading: service bisa diganti (mis. untuk pengujian)
     public LaporanPanel(LaporanService laporanService, OrderServisService orderService) {
         this.laporanService = laporanService;
         this.orderService = orderService;
@@ -79,7 +78,6 @@ public class LaporanPanel extends JPanel {
 
         UIStyle.stylisTabel(tabelRiwayat);
         UIStyle.stylisTabel(tabelRekap);
-        // Lebar awal per kolom agar tanggal dan nama tidak terpotong (urutan sama dengan KOLOM_RIWAYAT)
         int[] lebar = {55, 125, 125, 95, 80, 140, 95, 95, 75};
         for (int i = 0; i < lebar.length; i++) {
             tabelRiwayat.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
@@ -89,7 +87,6 @@ public class LaporanPanel extends JPanel {
         add(tab, BorderLayout.CENTER);
 
         lblOmzet.setFont(UIStyle.FONT_BOLD);
-        // Tombol ekspor di bar bawah agar tidak terpotong pada jendela sempit (bar filter sudah penuh)
         JButton btnCsv = UIStyle.tombolSekunder("Ekspor CSV");
         btnCsv.addActionListener(e -> ekspor("csv"));
         JButton btnTxt = UIStyle.tombolSekunder("Ekspor TXT");
