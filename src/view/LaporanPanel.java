@@ -33,11 +33,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Layar Laporan &amp; Riwayat. Filter tanggal dan status, tab Riwayat Order (klik ganda untuk rincian,
- * dropdown di bawah tabel untuk mengubah status) dan tab Rekap Mekanik, omzet sesuai filter, serta ekspor
- * tabel yang sedang tampil ke .csv/.txt. Hanya UI; logika ada di LaporanService dan OrderServisService.
- */
 public class LaporanPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -62,7 +57,6 @@ public class LaporanPanel extends JPanel {
     private final DefaultTableModel modelRekap = modelBacaSaja(KOLOM_REKAP);
     private final JTable tabelRiwayat = new JTable(modelRiwayat);
     private final JTable tabelRekap = new JTable(modelRekap);
-    /** Isi tabel riwayat; urutannya sama dengan baris tabel. */
     private final transient List<LaporanOrder> data = new ArrayList<>();
 
     public LaporanPanel() {
@@ -120,7 +114,6 @@ public class LaporanPanel extends JPanel {
         perbaruiKontrolStatus();
     }
 
-    /** Dropdown untuk mengubah status order yang dipilih di tabel Riwayat. */
     private JPanel buatPanelStatus() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         panel.setOpaque(false);
@@ -159,7 +152,6 @@ public class LaporanPanel extends JPanel {
         return bar;
     }
 
-    /** Memuat ulang laporan sesuai filter. Filter yang tidak valid ditampilkan sebagai pesan. */
     public void muatData() {
         try {
             LocalDate dari = FormatUtil.parseTanggal(txtDari.getText());
@@ -277,7 +269,6 @@ public class LaporanPanel extends JPanel {
         }
     }
 
-    /** Mengisi dropdown status sesuai order yang dipilih di tabel Riwayat. */
     private void perbaruiKontrolStatus() {
         int baris = tabelRiwayat.getSelectedRow();
         cbUbahStatus.removeAllItems();

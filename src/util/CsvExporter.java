@@ -11,12 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Mengekspor data tabel ke berkas teks. Ekstensi .csv memakai pemisah titik koma
- * (terbaca benar oleh Excel berlokal Indonesia), ekstensi .txt memakai tab.
- * Berkas ditulis UTF-8 dengan BOM agar karakter terbaca benar di Excel.
- * Kelas utilitas, tidak untuk di-instansiasi.
- */
 public final class CsvExporter {
 
     private static final char PEMISAH_CSV = ';';
@@ -25,11 +19,6 @@ public final class CsvExporter {
     private CsvExporter() {
     }
 
-    /**
-     * Menulis header dan baris ke berkas. Pemisah dipilih dari ekstensi berkas.
-     *
-     * @throws BusinessException jika data/berkas kosong, ekstensi tidak didukung, atau gagal menulis
-     */
     public static void eksporKe(File berkas, String[] header, List<String[]> baris) throws BusinessException {
         if (berkas == null) {
             throw new BusinessException("Berkas tujuan belum dipilih.");
@@ -77,7 +66,6 @@ public final class CsvExporter {
         return sb.toString();
     }
 
-    /** Sel berisi pemisah, tanda kutip, atau baris baru dibungkus kutip; kutip digandakan. */
     static String escape(String nilai, char pemisah) {
         if (nilai == null) {
             return "";

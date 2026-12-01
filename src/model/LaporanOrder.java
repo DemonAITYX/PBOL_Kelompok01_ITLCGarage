@@ -2,10 +2,6 @@ package model;
 
 import java.time.LocalDateTime;
 
-/**
- * Satu baris laporan order servis, sudah memuat nama pelanggan, nomor polisi,
- * dan nama mekanik hasil JOIN. Hanya untuk dibaca (tanpa setter).
- */
 public class LaporanOrder {
 
     private final int idOrder;

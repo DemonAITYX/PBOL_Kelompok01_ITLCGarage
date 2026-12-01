@@ -1,9 +1,5 @@
 package model;
 
-/**
- * Rekap pendapatan satu mekanik: jumlah order yang ditangani dan total biayanya.
- * Hanya untuk dibaca (tanpa setter).
- */
 public class RekapMekanik {
 
     private final int idMekanik;

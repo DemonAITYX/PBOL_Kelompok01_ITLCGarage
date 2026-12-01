@@ -11,10 +11,6 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.Locale;
 
-/**
- * Utilitas format tampilan: rupiah dan tanggal berformat Indonesia.
- * Kelas utilitas, tidak untuk di-instansiasi.
- */
 public final class FormatUtil {
 
     private static final DateTimeFormatter FORMAT_TANGGAL = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -27,7 +23,6 @@ public final class FormatUtil {
     private FormatUtil() {
     }
 
-    /** 1500000 -> "Rp 1.500.000" (tanpa desimal, pemisah ribuan titik). */
     public static String formatRupiah(double nilai) {
         DecimalFormatSymbols simbol = new DecimalFormatSymbols(Locale.ROOT);
         simbol.setGroupingSeparator('.');
@@ -38,11 +33,6 @@ public final class FormatUtil {
         return (nilai < 0 && bulat != 0 ? "-Rp " : "Rp ") + df.format(bulat);
     }
 
-    /**
-     * Membaca input pengguna menjadi angka. Menerima "1500000", "1.500.000" atau "Rp 1.500.000".
-     *
-     * @throws BusinessException jika kosong atau bukan angka
-     */
     public static double parseRupiah(String teks) throws BusinessException {
         if (teks == null || teks.trim().isEmpty()) {
             throw new BusinessException("Nominal wajib diisi.");
@@ -55,10 +45,6 @@ public final class FormatUtil {
         return Double.parseDouble(bersih.replace(',', '.'));
     }
 
-    /**
-     * Angka polos untuk diisikan ke kolom input (tanpa pemisah ribuan), supaya dibaca balik
-     * persis sama oleh {@link #parseRupiah(String)}. 55000.0 menjadi "55000", 1500.5 menjadi "1500,5".
-     */
     public static String formatInput(double nilai) {
         if (nilai == Math.rint(nilai) && Math.abs(nilai) < 1e15) {
             return String.valueOf((long) nilai);
@@ -66,12 +52,6 @@ public final class FormatUtil {
         return String.valueOf(nilai).replace('.', ',');
     }
 
-    /**
-     * Membaca tanggal berformat dd/MM/yyyy dari input pengguna.
-     *
-     * @return tanggal, atau null jika teks kosong (artinya tanpa batas)
-     * @throws BusinessException jika formatnya salah atau tanggalnya tidak ada di kalender
-     */
     public static LocalDate parseTanggal(String teks) throws BusinessException {
         if (teks == null || teks.trim().isEmpty()) {
             return null;

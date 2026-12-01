@@ -11,13 +11,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Aturan bisnis laporan: validasi filter (rentang tanggal dan status), riwayat order,
- * rekap pendapatan per mekanik, dan omzet. Omzet selalu mengikuti filter yang sedang dipakai.
- */
 public class LaporanService {
 
-    /** Nilai pilihan "semua status" dari tampilan. */
     public static final String SEMUA_STATUS = "SEMUA";
 
     private final LaporanDAO laporanDAO;
@@ -31,11 +26,6 @@ public class LaporanService {
         this.laporanDAO = laporanDAO;
     }
 
-    /**
-     * @param dari   batas awal inklusif, null = tanpa batas
-     * @param sampai batas akhir inklusif, null = tanpa batas
-     * @param status BARU, PROSES, SELESAI; null, kosong, atau "SEMUA" = semua status
-     */
     public List<LaporanOrder> getRiwayat(LocalDate dari, LocalDate sampai, String status)
             throws BusinessException {
         String st = validasiFilter(dari, sampai, status);
@@ -56,7 +46,6 @@ public class LaporanService {
         }
     }
 
-    /** Omzet = jumlah total biaya seluruh order pada daftar (sesuai filter yang dipakai). */
     public double hitungOmzet(List<LaporanOrder> daftar) {
         double omzet = 0;
         if (daftar != null) {
@@ -67,7 +56,6 @@ public class LaporanService {
         return omzet;
     }
 
-    /** @return status siap pakai untuk DAO: null jika semua status */
     private String validasiFilter(LocalDate dari, LocalDate sampai, String status) throws BusinessException {
         if (dari != null && sampai != null && dari.isAfter(sampai)) {
             throw new BusinessException("Tanggal awal tidak boleh setelah tanggal akhir.");

@@ -14,11 +14,6 @@ import service.SparepartService;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Pengujian skenario berhasil dan gagal untuk Login, Pelanggan, Kendaraan,
- * Transaksi (OrderServis), dan stok menipis, tanpa database dan tanpa framework uji.
- * Cara menjalankan ada di docs/pengujian.md. Keluar dengan kode 1 jika ada yang gagal.
- */
 public class SkenarioTest {
 
     private static int lulus;

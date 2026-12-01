@@ -45,14 +45,6 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Layar Transaksi Order Servis. Hanya menangani UI dan event; seluruh aturan bisnis
- * (validasi, kalkulasi, potong stok) ada di OrderServisService.
- * Dipasang sebagai kartu di MainFrame (CardLayout).
- *
- * Pelanggan, kendaraan (hanya milik pelanggan terpilih), mekanik, dan sparepart
- * diambil dari database lewat service.
- */
 public class TransaksiPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -83,7 +75,6 @@ public class TransaksiPanel extends JPanel {
     private final JTable tabel = new JTable(tabelModel);
     private final JLabel lblTotal = new JLabel("Total: Rp 0");
 
-    /** Isi keranjang; urutannya selalu sama dengan baris tabel. */
     private final List<DetailServis> keranjang = new ArrayList<>();
 
     public TransaksiPanel() {
@@ -117,7 +108,6 @@ public class TransaksiPanel extends JPanel {
         pasangPopupMenu();
     }
 
-    /** Combo Mekanik/Sparepart menampilkan getDisplayName() (polymorphism pada AbstractEntity). */
     private void pasangRenderer() {
         DefaultListCellRenderer renderer = new DefaultListCellRenderer() {
             private static final long serialVersionUID = 1L;
@@ -136,7 +126,6 @@ public class TransaksiPanel extends JPanel {
         cbKendaraan.setRenderer(renderer);
     }
 
-    /** Mengisi combo kendaraan dengan kendaraan milik pelanggan yang sedang dipilih. */
     private void muatKendaraanPelanggan() {
         cbKendaraan.removeAllItems();
         Pelanggan pelanggan = (Pelanggan) cbPelanggan.getSelectedItem();
@@ -152,7 +141,6 @@ public class TransaksiPanel extends JPanel {
         }
     }
 
-    /** Memuat pelanggan, mekanik, dan sparepart dari database lewat service. */
     private void muatDataMaster() {
         cbPelanggan.removeAllItems();
         cbMekanik.removeAllItems();
@@ -245,7 +233,6 @@ public class TransaksiPanel extends JPanel {
         return footer;
     }
 
-    /** Klik kanan pada baris tabel untuk menghapusnya (JPopupMenu + MouseAdapter). */
     private void pasangPopupMenu() {
         JPopupMenu menu = new JPopupMenu();
         JMenuItem hapus = new JMenuItem("Hapus baris");

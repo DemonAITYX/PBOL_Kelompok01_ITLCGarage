@@ -13,11 +13,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Query baca-saja untuk laporan (JOIN order, pelanggan, kendaraan, mekanik).
- * Tanpa logika bisnis dan tanpa UI. Semua filter bersifat opsional:
- * dari/sampai bernilai null berarti tanpa batas, status null berarti semua status.
- */
 public class LaporanDAO {
 
     private static final String SELECT_ORDER =
@@ -32,7 +27,6 @@ public class LaporanDAO {
             "SELECT m.id, m.nama, COUNT(o.id) AS jumlah_order, COALESCE(SUM(o.total_biaya), 0) AS total "
             + "FROM mekanik m JOIN order_servis o ON o.id_mekanik = m.id ";
 
-    /** @return order sesuai filter, terbaru dulu */
     public List<LaporanOrder> cariOrder(LocalDate dari, LocalDate sampai, String status) throws SQLException {
         List<Object> param = new ArrayList<>();
         String sql = SELECT_ORDER + klausaWhere(dari, sampai, status, param)
@@ -59,7 +53,6 @@ public class LaporanDAO {
         return hasil;
     }
 
-    /** @return rekap per mekanik (hanya yang punya order sesuai filter), pendapatan terbesar dulu */
     public List<RekapMekanik> rekapPerMekanik(LocalDate dari, LocalDate sampai, String status)
             throws SQLException {
         List<Object> param = new ArrayList<>();
@@ -82,10 +75,6 @@ public class LaporanDAO {
         return hasil;
     }
 
-    /**
-     * Membangun WHERE dengan placeholder dan mengisi daftar parameternya.
-     * Rentang tanggal inklusif: sampai tanggal "sampai" pukul 23:59 (dibuat sebagai < hari berikutnya).
-     */
     private String klausaWhere(LocalDate dari, LocalDate sampai, String status, List<Object> param) {
         List<String> syarat = new ArrayList<>();
         if (dari != null) {

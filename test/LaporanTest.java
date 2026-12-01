@@ -15,16 +15,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Uji tanpa database untuk LaporanService, CsvExporter, dan FormatUtil.parseTanggal.
- * Jalankan: java -cp out LaporanTest (keluar dengan kode 1 jika ada yang gagal).
- */
 public class LaporanTest {
 
     private static int lulus;
     private static int gagal;
 
-    /** DAO pengganti: mencatat filter terakhir yang diterima dan mengembalikan data tetap. */
     static class FakeLaporanDao extends LaporanDAO {
         LocalDate dariTerakhir;
         LocalDate sampaiTerakhir;
