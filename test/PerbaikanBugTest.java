@@ -152,9 +152,9 @@ public class PerbaikanBugTest {
         CsvExporter.eksporKe(csv, new String[]{"a", "b", "c", "d", "e", "f"}, baris);
         String isi = new String(Files.readAllBytes(csv.toPath()), StandardCharsets.UTF_8);
         String[] garis = isi.split("\r\n");
-        cek("E01 sel berawalan = diberi apostrof", garis[1].startsWith("\"'=HYPERLINK("));
-        cek("E02 sel berawalan + - @ diberi apostrof", garis[1].contains(";'+1;'-1;'@SUM(A1);"));
-        cek("E03 teks biasa tidak berubah", garis[1].endsWith(";Biasa;"));
+        cek("E01 sel berawalan = diberi apostrof", garis[2].startsWith("\"'=HYPERLINK("));
+        cek("E02 sel berawalan + - @ diberi apostrof", garis[2].contains(";'+1;'-1;'@SUM(A1);"));
+        cek("E03 teks biasa tidak berubah", garis[2].endsWith(";Biasa;"));
         File txt = new File(dir, "a.txt");
         CsvExporter.eksporKe(txt, new String[]{"a"}, java.util.Collections.singletonList(new String[]{"=1+1"}));
         String isiTxt = new String(Files.readAllBytes(txt.toPath()), StandardCharsets.UTF_8);
