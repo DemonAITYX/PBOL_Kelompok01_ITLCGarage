@@ -30,7 +30,6 @@ public class SkenarioTest {
         System.exit(gagal == 0 ? 0 : 1);
     }
 
-    // ---------- Login ----------
 
     private static void ujiLogin() {
         System.out.println("== Login ==");
@@ -66,7 +65,6 @@ public class SkenarioTest {
                 dao.findByUsername("baru").getPasswordHash().equals(AuthService.hash("abcdef")));
     }
 
-    // ---------- Pelanggan ----------
 
     private static void ujiPelanggan() {
         System.out.println("== Pelanggan ==");
@@ -110,7 +108,6 @@ public class SkenarioTest {
         }
     }
 
-    // ---------- Kendaraan ----------
 
     private static void ujiKendaraan() {
         System.out.println("== Kendaraan ==");
@@ -149,7 +146,6 @@ public class SkenarioTest {
         cek("K19 data berkurang setelah hapus", dao.data.size() == 1);
     }
 
-    // ---------- Transaksi ----------
 
     private static void ujiTransaksi() {
         System.out.println("== Transaksi (OrderServis) ==");
@@ -219,7 +215,6 @@ public class SkenarioTest {
         cek("T31 pratinjau total 10000 + 2x50000 = 110000", pratinjauBenar(svc));
     }
 
-    // ---------- Stok menipis (Beranda) ----------
 
     private static void ujiStokMenipis() {
         System.out.println("== Stok menipis ==");
@@ -238,7 +233,6 @@ public class SkenarioTest {
         berhasil("S07 kurangi sampai tepat 0", () -> svc.kurangiStok(3, 1));
     }
 
-    // ---------- Pembantu ----------
 
     private static int jumlahMenipis(SparepartService svc) {
         try {

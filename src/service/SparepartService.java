@@ -20,7 +20,6 @@ public class SparepartService {
         this(new SparepartDAO());
     }
 
-    // Overloading: memudahkan pengujian dengan DAO pengganti
     public SparepartService(SparepartDAO sparepartDAO) {
         this.sparepartDAO = sparepartDAO;
     }
@@ -93,7 +92,6 @@ public class SparepartService {
                 throw new BusinessException("Sparepart tidak ditemukan.");
             }
         } catch (SQLException e) {
-            // Biasanya karena sparepart sudah dipakai di detail servis (foreign key)
             throw new BusinessException("Gagal menghapus sparepart. Mungkin masih dipakai pada transaksi.", e);
         }
     }
@@ -129,7 +127,6 @@ public class SparepartService {
             if (sparepartDAO.updateStok(id, delta)) {
                 return;
             }
-            // Update ditolak: bedakan antara id tidak ada dan stok tidak cukup
             Sparepart sp = sparepartDAO.findById(id);
             if (sp == null) {
                 throw new BusinessException("Sparepart tidak ditemukan.");

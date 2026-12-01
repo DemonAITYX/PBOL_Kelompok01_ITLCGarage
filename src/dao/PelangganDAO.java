@@ -88,7 +88,6 @@ public class PelangganDAO implements CrudRepository<Pelanggan> {
         List<Pelanggan> result = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            // % dan _ yang diketik pengguna dicari apa adanya, bukan sebagai wildcard
             String aman = kataKunci.toLowerCase(Locale.ROOT)
                     .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
             ps.setString(1, "%" + aman + "%");

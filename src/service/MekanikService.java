@@ -18,7 +18,6 @@ public class MekanikService {
         this(new MekanikDAO());
     }
 
-    // Overloading: memudahkan pengujian dengan DAO pengganti
     public MekanikService(MekanikDAO mekanikDAO) {
         this.mekanikDAO = mekanikDAO;
     }
@@ -84,7 +83,6 @@ public class MekanikService {
                 throw new BusinessException("Mekanik tidak ditemukan.");
             }
         } catch (SQLException e) {
-            // Biasanya karena mekanik sudah tercatat pada order servis (foreign key)
             throw new BusinessException("Gagal menghapus mekanik. Mungkin masih dipakai pada transaksi.", e);
         }
     }

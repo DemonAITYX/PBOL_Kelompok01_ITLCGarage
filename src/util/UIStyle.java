@@ -51,7 +51,6 @@ public final class UIStyle {
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception e) {
-            // Tema bawaan tetap berfungsi; hanya tampilan yang berbeda
         }
         for (String key : new String[]{"Label.font", "Button.font", "TextField.font", "ComboBox.font",
                 "Table.font", "TextArea.font", "Menu.font", "MenuItem.font", "Spinner.font"}) {

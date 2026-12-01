@@ -22,7 +22,6 @@ public class AuthService {
         this(new UserDAO());
     }
 
-    // Overloading: memudahkan pengujian dengan DAO pengganti
     public AuthService(UserDAO userDAO) {
         this.userDAO = userDAO;
     }
@@ -33,7 +32,6 @@ public class AuthService {
         }
         try {
             User user = userDAO.findByUsername(username.trim());
-            // Pesan sengaja sama agar tidak membocorkan username mana yang valid
             if (user == null || !user.getPasswordHash().equals(hash(password))) {
                 throw new BusinessException("Username atau password salah.");
             }

@@ -35,7 +35,6 @@ public class KendaraanPanel extends AbstractMasterPanel<Kendaraan> {
         this(new KendaraanService(), new PelangganService());
     }
 
-    // Overloading: service bisa diganti (mis. untuk pengujian)
     public KendaraanPanel(KendaraanService kendaraanService, PelangganService pelangganService) {
         this.kendaraanService = kendaraanService;
         this.pelangganService = pelangganService;

@@ -181,7 +181,6 @@ public class PerbaikanBugTest {
         int id = ambil(() -> os.buatOrder(1, 1, 1, "Mogok", 50000, null)).getId();
         berhasil("S01 ubah status normal BARU -> PROSES", () -> os.ubahStatus(id, "PROSES"));
 
-        // Pengguna lain sudah mengubah status di antara pembacaan dan penulisan: update bersyarat gagal
         FakeDao.Orders berebut = new FakeDao.Orders(spDao) {
             @Override
             public boolean updateStatus(int idOrder, String statusLama, String statusBaru) {
@@ -251,7 +250,6 @@ public class PerbaikanBugTest {
         berhasil("D05 pilihan dari dropdown (PROSES) diterima", () -> os.ubahStatus(id, os.getStatusTersedia("BARU").get(1)));
     }
 
-    // ---------- bantu ----------
 
     private static OrderServisService ordersService(int idPemilik) {
         FakeDao.Spareparts spDao = new FakeDao.Spareparts();

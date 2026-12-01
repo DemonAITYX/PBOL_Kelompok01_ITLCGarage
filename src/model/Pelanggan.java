@@ -10,7 +10,6 @@ public class Pelanggan extends AbstractEntity {
         this(0, "", "", "");
     }
 
-    // Overloading: untuk data baru (belum punya id)
     public Pelanggan(String nama, String noHp, String alamat) {
         this(0, nama, noHp, alamat);
     }

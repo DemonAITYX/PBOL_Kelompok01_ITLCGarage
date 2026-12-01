@@ -16,7 +16,6 @@ public final class FormatUtil {
     private static final DateTimeFormatter FORMAT_TANGGAL = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FORMAT_TANGGAL_WAKTU = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    // "uuuu" + STRICT agar tanggal fiktif seperti 31/02/2026 ditolak, bukan dibulatkan
     private static final DateTimeFormatter FORMAT_TANGGAL_STRICT =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
@@ -28,7 +27,6 @@ public final class FormatUtil {
         simbol.setGroupingSeparator('.');
         simbol.setDecimalSeparator(',');
         DecimalFormat df = new DecimalFormat("#,##0", simbol);
-        // Dibulatkan setengah ke atas (1500,5 menjadi 1.501); DecimalFormat bawaan membulatkan ke genap
         long bulat = Math.round(Math.abs(nilai));
         return (nilai < 0 && bulat != 0 ? "-Rp " : "Rp ") + df.format(bulat);
     }
@@ -38,7 +36,6 @@ public final class FormatUtil {
             throw new BusinessException("Nominal wajib diisi.");
         }
         String bersih = teks.trim().replace("Rp", "").replace(" ", "").replace(".", "");
-        // Hanya angka dengan koma desimal opsional; menolak "NaN", "Infinity", "5d", dan "1e3"
         if (!bersih.matches("-?\\d+(,\\d+)?")) {
             throw new BusinessException("Nominal '" + teks.trim() + "' bukan angka yang valid.");
         }

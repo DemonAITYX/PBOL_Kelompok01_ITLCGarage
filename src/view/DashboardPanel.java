@@ -48,7 +48,6 @@ public class DashboardPanel extends JPanel {
         this(new OrderServisService(), new SparepartService(), new PelangganService());
     }
 
-    // Overloading: service bisa diganti (mis. untuk pengujian)
     public DashboardPanel(OrderServisService orderService, SparepartService sparepartService,
                           PelangganService pelangganService) {
         this.orderService = orderService;

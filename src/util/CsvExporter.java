@@ -33,7 +33,6 @@ public final class CsvExporter {
         }
     }
 
-    // Overloading: pemisah ditentukan sendiri oleh pemanggil
     public static void tulis(File berkas, String[] header, List<String[]> baris, char pemisah)
             throws BusinessException {
         if (header == null || header.length == 0) {
@@ -73,10 +72,8 @@ public final class CsvExporter {
         boolean perluKutip = nilai.indexOf(pemisah) >= 0 || nilai.indexOf('"') >= 0
                 || nilai.indexOf('\n') >= 0 || nilai.indexOf('\r') >= 0;
         if (pemisah == PEMISAH_TXT) {
-            // Berkas txt tidak memakai kutip: tab dan baris baru diganti spasi
             return nilai.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ');
         }
-        // Sel berawalan = + - @ dibaca Excel sebagai rumus; awalan apostrof menjadikannya teks biasa
         if (!nilai.isEmpty() && "=+-@".indexOf(nilai.charAt(0)) >= 0) {
             nilai = "'" + nilai;
         }
