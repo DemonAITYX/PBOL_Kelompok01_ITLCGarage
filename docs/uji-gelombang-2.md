@@ -22,7 +22,7 @@ Dari `seed.sql`, data awal:
 | SP-002 | Kampas Rem Depan | 10 |
 | SP-003 | Busi | 4 |
 
-Selain tiga sparepart di atas, seed memuat SP-004 sampai SP-013 (total 13 sparepart). Semuanya berstok di atas 5,
+Selain tiga sparepart di atas, seed memuat SP-004 sampai SP-023 (total 23 sparepart). Semuanya berstok di atas 5,
 sehingga hanya SP-003 (stok 4) yang menipis pada awalnya.
 
 ### Pengujian
@@ -31,7 +31,7 @@ sehingga hanya SP-003 (stok 4) yang menipis pada awalnya.
 |---|---|---|---|
 | B01 | Buka Beranda | Kartu "Sparepart Stok Menipis" menunjukkan "1" | |
 | B02 | Lihat tabel di bawah | Tabel berisi 1 baris: SP-003 (Busi, stok 4) | |
-| B03 | Buka Data Master > Sparepart | Layar Sparepart terbuka, tabel berisi 13 sparepart (SP-001 sampai SP-013) | |
+| B03 | Buka Data Master > Sparepart | Layar Sparepart terbuka, tabel berisi 23 sparepart (SP-001 sampai SP-023) | |
 | B04 | Ubah SP-002 stok dari 10 menjadi 5 | Sparepart tersimpan | |
 | B05 | Kembali ke Beranda | Kartu menunjukkan "2", tabel berisi SP-003 dan SP-002 | |
 | B06 | Ubah SP-002 stok menjadi 6 | Sparepart tersimpan | |

@@ -5,7 +5,8 @@
 -- Akun kasir: username 'kasir', password 'kasir123'. Password disimpan sebagai hash SHA-256.
 -- Id pelanggan, kendaraan, mekanik, dan sparepart dibuat tetap agar dokumen pengujian
 -- selalu merujuk ke baris yang sama.
--- Hanya SP-003 (stok 4) yang menipis; sparepart SP-004 sampai SP-013 sengaja berstok di atas 5
+-- Sparepart yang berpasangan (depan dan belakang, kiri dan kanan) selalu ada kedua sisinya.
+-- Hanya SP-003 (stok 4) yang menipis; sparepart SP-004 sampai SP-023 sengaja berstok di atas 5
 -- agar skenario stok menipis di docs/uji-gelombang-2.md tetap berlaku.
 
 USE itlc_garage;
@@ -49,4 +50,14 @@ INSERT INTO sparepart (id, kode, nama, harga, stok) VALUES
 (10, 'SP-010', 'Lampu Depan LED', 95000, 14),
 (11, 'SP-011', 'Kabel Gas', 28000, 18),
 (12, 'SP-012', 'Oli Gardan 80ml', 18000, 30),
-(13, 'SP-013', 'Busi Iridium', 85000, 11);
+(13, 'SP-013', 'Busi Iridium', 85000, 11),
+(14, 'SP-014', 'Ban Luar Depan', 185000, 12),
+(15, 'SP-015', 'Lampu Belakang LED', 75000, 10),
+(16, 'SP-016', 'Ban Dalam Depan', 45000, 15),
+(17, 'SP-017', 'Ban Dalam Belakang', 50000, 14),
+(18, 'SP-018', 'Shockbreaker Depan', 350000, 8),
+(19, 'SP-019', 'Shockbreaker Belakang', 325000, 8),
+(20, 'SP-020', 'Spion Kiri', 40000, 20),
+(21, 'SP-021', 'Spion Kanan', 40000, 20),
+(22, 'SP-022', 'Lampu Sein Kiri', 30000, 16),
+(23, 'SP-023', 'Lampu Sein Kanan', 30000, 16);
