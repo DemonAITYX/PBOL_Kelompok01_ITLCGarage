@@ -13,10 +13,6 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Akses data tabel order_servis via JDBC.
- * Kolom: id, id_pelanggan, id_kendaraan, id_mekanik, tanggal, keluhan, biaya_jasa, total_biaya, status.
- */
 public class OrderServisDAO implements CrudRepository<OrderServis> {
 
     private static final String COLUMNS =
@@ -24,11 +20,6 @@ public class OrderServisDAO implements CrudRepository<OrderServis> {
 
     private final DetailServisDAO detailDAO = new DetailServisDAO();
 
-    /**
-     * Menyimpan order beserta seluruh detailnya dalam SATU transaksi database,
-     * sekaligus memotong stok tiap sparepart. Jika salah satu langkah gagal
-     * (termasuk stok tidak cukup), semuanya di-rollback.
-     */
     @Override
     public void insert(OrderServis order) throws SQLException {
         try (Connection conn = DatabaseConnection.getConnection()) {
@@ -54,7 +45,6 @@ public class OrderServisDAO implements CrudRepository<OrderServis> {
         }
     }
 
-    /** Hanya mengubah data header. Detail dan stok tidak disentuh. */
     @Override
     public boolean update(OrderServis order) throws SQLException {
         String sql = "UPDATE order_servis SET id_pelanggan = ?, id_kendaraan = ?, id_mekanik = ?, "
@@ -74,12 +64,6 @@ public class OrderServisDAO implements CrudRepository<OrderServis> {
         }
     }
 
-    /**
-     * Mengubah status hanya jika status saat ini masih {@code statusLama}, sehingga dua pengguna yang
-     * mengubah order yang sama tidak saling menimpa (mis. SELESAI kembali menjadi PROSES).
-     *
-     * @return false jika order tidak ada atau statusnya sudah berubah
-     */
     public boolean updateStatus(int id, String statusLama, String statusBaru) throws SQLException {
         String sql = "UPDATE order_servis SET status = ? WHERE id = ? AND status = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -91,7 +75,6 @@ public class OrderServisDAO implements CrudRepository<OrderServis> {
         }
     }
 
-    /** Menghapus detail lalu header dalam satu transaksi. Stok TIDAK dikembalikan. */
     @Override
     public boolean delete(int id) throws SQLException {
         try (Connection conn = DatabaseConnection.getConnection()) {
@@ -115,7 +98,6 @@ public class OrderServisDAO implements CrudRepository<OrderServis> {
         }
     }
 
-    /** @return order lengkap dengan detailnya, atau null jika tidak ada */
     @Override
     public OrderServis findById(int id) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM order_servis WHERE id = ?";
@@ -133,7 +115,6 @@ public class OrderServisDAO implements CrudRepository<OrderServis> {
         }
     }
 
-    /** @return semua order terbaru dulu. Hanya header; detail tidak dimuat. */
     @Override
     public List<OrderServis> findAll() throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM order_servis ORDER BY tanggal DESC, id DESC";
@@ -184,11 +165,6 @@ public class OrderServisDAO implements CrudRepository<OrderServis> {
         }
     }
 
-    /**
-     * Potong stok pada koneksi transaksi yang sama. Klausa WHERE menjamin stok tidak minus.
-     * Sengaja tidak memakai SparepartDAO.updateStok karena metode itu membuka koneksi sendiri
-     * sehingga tidak ikut ter-rollback.
-     */
     private boolean kurangiStok(Connection conn, int idSparepart, int jumlah) throws SQLException {
         String sql = "UPDATE sparepart SET stok = stok - ? WHERE id = ? AND stok >= ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {

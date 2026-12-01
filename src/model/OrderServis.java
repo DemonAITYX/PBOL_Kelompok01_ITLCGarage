@@ -4,10 +4,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Entity order servis motor: header order beserta daftar sparepart yang dipakai.
- * Status berjalan maju: BARU -> PROSES -> SELESAI.
- */
 public class OrderServis extends AbstractEntity {
 
     public static final String STATUS_BARU = "BARU";
@@ -110,7 +106,6 @@ public class OrderServis extends AbstractEntity {
         this.status = status;
     }
 
-    /** Salinan daftar agar list internal tidak bisa diubah dari luar. */
     public List<DetailServis> getDetails() {
         return new ArrayList<>(details);
     }
@@ -126,7 +121,6 @@ public class OrderServis extends AbstractEntity {
         details.add(detail);
     }
 
-    /** Total sparepart + biaya jasa, dihitung dari detail saat ini. */
     public double hitungTotal() {
         double total = biayaJasa;
         for (DetailServis d : details) {
