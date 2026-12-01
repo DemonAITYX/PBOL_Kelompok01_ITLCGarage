@@ -10,7 +10,6 @@ public class Mekanik extends AbstractEntity {
         this(0, "", "", "");
     }
 
-    // Overloading: untuk data baru (belum punya id)
     public Mekanik(String nama, String noHp, String spesialisasi) {
         this(0, nama, noHp, spesialisasi);
     }
