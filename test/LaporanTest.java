@@ -105,6 +105,8 @@ public class LaporanTest {
         String isi = new String(Files.readAllBytes(csv.toPath()), StandardCharsets.UTF_8);
         cek("C01 berisi BOM UTF-8", isi.startsWith("\uFEFF"));
         cek("C02 header dipisah titik koma", isi.contains("No;Keluhan;Total\r\n"));
+        cek("C18 csv diawali petunjuk pemisah agar Excel memecah kolom di semua pengaturan regional",
+                isi.startsWith("﻿sep=;\r\nNo;Keluhan;Total\r\n"));
         cek("C03 sel berisi titik koma dikutip", isi.contains("#1;\"Rem; blong\";Rp 50.000"));
         cek("C04 kutip digandakan", isi.contains("\"Bunyi \"\"tek\"\"\""));
         cek("C05 baris baru dalam sel dikutip", isi.contains("\"Baris\nbaru\""));
@@ -124,6 +126,7 @@ public class LaporanTest {
             samaPanjang &= b.length() == barisTxt[0].length();
         }
         cek("C17 txt: semua baris sama panjang sehingga kolom lurus", samaPanjang);
+        cek("C19 txt tidak memakai baris petunjuk pemisah", !isiTxt.contains("sep="));
 
         tolak("C09 ekstensi tidak didukung", "harus .csv atau .txt", () -> CsvExporter.eksporKe(new File(dir, "a.xlsx"), header, baris));
         tolak("C10 data kosong", "Tidak ada data", () -> CsvExporter.eksporKe(new File(dir, "b.csv"), header, new ArrayList<>()));

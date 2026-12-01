@@ -41,6 +41,9 @@ public final class CsvExporter {
         periksa(header, baris);
         try (Writer w = new OutputStreamWriter(new FileOutputStream(berkas), StandardCharsets.UTF_8)) {
             w.write('\uFEFF');
+            if (pemisah != PEMISAH_TXT) {
+                w.write("sep=" + pemisah + "\r\n");
+            }
             w.write(gabung(header, pemisah));
             w.write("\r\n");
             for (String[] b : baris) {

@@ -149,4 +149,4 @@ aplikasi dijalankan sesuai README. Isi kolom Hasil dengan LULUS/GAGAL dan catata
 | M-U05 | Login `admin` / `admin123` | Semua menu tampil, termasuk Kelola User | |
 | M-U06 | Matikan MySQL lalu coba login | Pesan menyebut MySQL dan db.properties | |
 | M-U07 | Ekspor TXT dari Laporan & Riwayat lalu buka di editor teks | Kolom lurus, ada garis di bawah header, rupiah rata kanan, tanpa karakter tab | |
-| M-U08 | Ekspor CSV lalu buka di Excel | Kolom terpisah per sel, keluhan berisi titik koma tidak terpecah | |
+| M-U08 | Ekspor CSV lalu buka dengan klik ganda di Excel | Setiap kolom di selnya sendiri (bukan satu kolom panjang) dan baris sep tidak tampil; keluhan berisi titik koma tidak terpecah | |
