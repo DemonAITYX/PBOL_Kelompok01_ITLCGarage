@@ -129,7 +129,10 @@ erDiagram
 - Omzet = jumlah `total_biaya` seluruh order yang lolos filter. Untuk omzet yang sudah pasti, pilih status `SELESAI`.
 - Rekap per mekanik: jumlah order dan total pendapatan tiap mekanik, sesuai filter yang sama.
 - Ekspor menulis tabel yang sedang tampil. `.csv` memakai pemisah `;` dan diawali baris petunjuk `sep=;` agar Excel memecah kolom apa pun pengaturan
-  regionalnya (baris itu tidak tampil di Excel, tetapi tampil sebagai baris biasa di program lain seperti Google Sheets),
+  regionalnya (baris itu tidak tampil di Excel, tetapi tampil sebagai baris biasa di program lain seperti Google Sheets).
+  Sel tanggal di CSV ditulis sebagai teks (`="01/12/2026 08:37"`) agar Excel tidak mengubahnya menjadi angka tanggal,
+  yang bisa tampil `########` dan pada pengaturan regional Amerika dibaca dengan bulan dan hari tertukar. Lebar kolom
+  tidak dapat diatur dari CSV; klik ganda garis tepi judul kolom di Excel untuk menyesuaikannya.
   `.txt` berupa tabel dengan kolom sejajar (teks rata kiri, angka dan rupiah rata kanan, ada garis di bawah header)
   yang rapi dibuka di editor teks mana pun. Keduanya ditulis UTF-8 dengan BOM.
 
