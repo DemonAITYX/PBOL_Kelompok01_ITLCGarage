@@ -166,6 +166,8 @@ Dua bug ditemukan pada Bagian C. Keduanya ada di `SparepartPanel`, sudah diperba
   kolom harga diisi `FormatUtil.formatInput` (angka polos, sehingga harga desimal tidak ikut terbulatkan) dan dialog
   Restock memakai `commitEdit` pada spinner. Saat PR ini digabung, `SparepartPanel` memakai versi `main`. Commit
   `db622c5` dan `5c4bfc0` tetap ada di riwayat sebagai catatan temuan dan perbaikan awal.
+- **Data seed sudah bertambah.** Hasil di atas memakai seed lama (2 pelanggan, 2 mekanik, 3 sparepart). Seed sekarang
+  memuat 7 pelanggan, 7 mekanik, dan 13 sparepart, sehingga angka seperti "Jumlah Pelanggan 2" akan menjadi 7.
 - **Cara mengubah status sudah berganti.** Skenario UJ-24 sampai UJ-27 memakai menu klik kanan "Lanjutkan status".
   Setelah uji ini, perubahan status dilakukan lewat dropdown "Ubah status" di bawah tabel Riwayat, dengan dialog
   konfirmasi. Aturan statusnya tidak berubah, hanya cara memilihnya.
