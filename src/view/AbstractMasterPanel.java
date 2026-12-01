@@ -41,7 +41,6 @@ public abstract class AbstractMasterPanel<T extends AbstractEntity> extends JPan
         tabel = new JTable(tabelModel);
     }
 
-    // ----- Hook untuk subclass -----
 
     protected abstract String judulLayar();
 
@@ -68,7 +67,6 @@ public abstract class AbstractMasterPanel<T extends AbstractEntity> extends JPan
     protected void isiAreaAtas(JPanel area) {
     }
 
-    // ----- Kerangka -----
 
     protected final void bangun() {
         setLayout(new BorderLayout(12, 12));

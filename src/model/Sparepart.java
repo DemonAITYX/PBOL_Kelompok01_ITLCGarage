@@ -11,7 +11,6 @@ public class Sparepart extends AbstractEntity {
         this(0, "", "", 0, 0);
     }
 
-    // Overloading: untuk data baru (belum punya id)
     public Sparepart(String kode, String nama, double harga, int stok) {
         this(0, kode, nama, harga, stok);
     }

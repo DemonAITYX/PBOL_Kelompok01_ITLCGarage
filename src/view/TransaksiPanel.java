@@ -82,7 +82,6 @@ public class TransaksiPanel extends JPanel {
                 new PelangganService(), new KendaraanService());
     }
 
-    // Overloading: dependensi bisa diganti (mis. untuk pengujian)
     public TransaksiPanel(OrderServisService orderService, SparepartService sparepartService,
                           MekanikService mekanikService, PelangganService pelangganService,
                           KendaraanService kendaraanService) {
@@ -147,7 +146,7 @@ public class TransaksiPanel extends JPanel {
         cbSparepart.removeAllItems();
         try {
             for (Pelanggan p : pelangganService.getAll()) {
-                cbPelanggan.addItem(p); // pemilihan otomatis memicu muatKendaraanPelanggan()
+                cbPelanggan.addItem(p);
             }
             for (Mekanik m : mekanikService.getAll()) {
                 cbMekanik.addItem(m);
@@ -275,7 +274,6 @@ public class TransaksiPanel extends JPanel {
                 sudahDiKeranjang += d.getJumlah();
             }
         }
-        // Pengecekan cepat agar pengguna langsung tahu; keputusan akhir tetap di service
         if (sudahDiKeranjang + jumlah > sp.getStok()) {
             JOptionPane.showMessageDialog(this,
                     "Stok " + sp.getNama() + " tidak cukup. Sisa stok: " + sp.getStok()
@@ -326,7 +324,7 @@ public class TransaksiPanel extends JPanel {
                             + FormatUtil.formatRupiah(order.getTotalBiaya()),
                     "Order Tersimpan", JOptionPane.INFORMATION_MESSAGE);
             reset();
-            muatDataMaster(); // stok sparepart sudah berubah
+            muatDataMaster();
         } catch (BusinessException e) {
             tampilkanError(e);
         }

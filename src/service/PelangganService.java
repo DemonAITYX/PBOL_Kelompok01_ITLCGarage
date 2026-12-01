@@ -16,7 +16,6 @@ public class PelangganService {
         this(new PelangganDAO());
     }
 
-    // Overloading: memudahkan pengujian dengan DAO pengganti
     public PelangganService(PelangganDAO pelangganDAO) {
         this.pelangganDAO = pelangganDAO;
     }
@@ -78,7 +77,6 @@ public class PelangganService {
                 throw new BusinessException("Pelanggan tidak ditemukan.");
             }
         } catch (SQLException e) {
-            // Biasanya karena pelanggan masih punya kendaraan atau order (foreign key)
             throw new BusinessException(
                     "Gagal menghapus pelanggan. Hapus kendaraannya dahulu dan pastikan tidak ada order.", e);
         }

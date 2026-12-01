@@ -21,7 +21,6 @@ public class LaporanService {
         this(new LaporanDAO());
     }
 
-    // Overloading: memudahkan pengujian dengan DAO pengganti
     public LaporanService(LaporanDAO laporanDAO) {
         this.laporanDAO = laporanDAO;
     }
