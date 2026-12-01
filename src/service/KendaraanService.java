@@ -20,7 +20,6 @@ public class KendaraanService {
         this(new KendaraanDAO());
     }
 
-    // Overloading: memudahkan pengujian dengan DAO pengganti
     public KendaraanService(KendaraanDAO kendaraanDAO) {
         this.kendaraanDAO = kendaraanDAO;
     }
@@ -86,7 +85,6 @@ public class KendaraanService {
                 throw new BusinessException("Kendaraan tidak ditemukan.");
             }
         } catch (SQLException e) {
-            // Biasanya karena kendaraan sudah tercatat pada order servis (foreign key)
             throw new BusinessException("Gagal menghapus kendaraan. Mungkin masih dipakai pada order servis.", e);
         }
     }
@@ -108,7 +106,6 @@ public class KendaraanService {
         if (k.getTahun() != 0 && (k.getTahun() < TAHUN_MINIMAL || k.getTahun() > tahunIni)) {
             throw new BusinessException("Tahun harus antara " + TAHUN_MINIMAL + " dan " + tahunIni + ".");
         }
-        // Nomor polisi disimpan huruf besar dengan spasi tunggal agar pencarian konsisten
         k.setNoPolisi(k.getNoPolisi().trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT));
         Validasi.maksimalKarakter(k.getNoPolisi(), 15, "Nomor polisi");
         Validasi.maksimalKarakter(k.getMerk(), 50, "Merk kendaraan");

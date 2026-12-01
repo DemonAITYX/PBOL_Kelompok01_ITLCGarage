@@ -38,7 +38,7 @@ public class LoginPanel extends JPanel {
         add(buatKartu());
 
         btnMasuk.addActionListener(e -> masuk());
-        pfPassword.addActionListener(e -> masuk()); // tombol Enter
+        pfPassword.addActionListener(e -> masuk());
         tfUsername.addActionListener(e -> pfPassword.requestFocusInWindow());
     }
 

@@ -28,7 +28,6 @@ public class PelangganPanel extends AbstractMasterPanel<Pelanggan> {
         this(new PelangganService());
     }
 
-    // Overloading: service bisa diganti (mis. untuk pengujian)
     public PelangganPanel(PelangganService service) {
         this.service = service;
         bangun();

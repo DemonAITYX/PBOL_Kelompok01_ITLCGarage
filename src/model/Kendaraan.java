@@ -3,7 +3,7 @@ package model;
 public class Kendaraan extends AbstractEntity {
 
     private int idPelanggan;
-    private String namaPelanggan; // hanya untuk tampilan, diisi lewat JOIN
+    private String namaPelanggan;
     private String noPolisi;
     private String merk;
     private String tipe;
@@ -13,7 +13,6 @@ public class Kendaraan extends AbstractEntity {
         this(0, 0, "", "", "", "", 0);
     }
 
-    // Overloading: untuk data baru (belum punya id)
     public Kendaraan(int idPelanggan, String noPolisi, String merk, String tipe, int tahun) {
         this(0, idPelanggan, "", noPolisi, merk, tipe, tahun);
     }
